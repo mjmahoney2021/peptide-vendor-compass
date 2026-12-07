@@ -21,6 +21,21 @@ export function CoaList({ scope, shopLinks = [] }: { scope: { productId: string 
         Certificates of analysis
       </h2>
       <p className="mt-1 text-sm text-muted-foreground">Verified lab results for this {forVendor ? "vendor" : "product"}. A shop link is the certificate page that shop publishes.</p>
+      {shopLinks.length > 0 && (
+        <ul className="mt-4 grid gap-3 md:grid-cols-2">
+          {shopLinks.map((link) => (
+            <li key={link.key} className="rounded-2xl border bg-card p-4 shadow-soft">
+              <div className="flex flex-wrap items-start justify-between gap-2">
+                <p className="font-semibold">{link.label}</p>
+                <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-muted-foreground">From the shop</span>
+              </div>
+              <a href={link.href} target="_blank" rel="nofollow noopener noreferrer" className="mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-xl border px-3 text-sm font-semibold hover:border-primary hover:text-primary sm:w-auto">
+                View shop COA
+              </a>
+            </li>
+          ))}
+        </ul>
+      )}
       {coas.isError ? (
         <p className="mt-4 text-sm text-muted-foreground">{coaMessage(coas.error)}</p>
       ) : coas.isPending ? (
@@ -28,26 +43,9 @@ export function CoaList({ scope, shopLinks = [] }: { scope: { productId: string 
           <div className="h-40 animate-pulse rounded-2xl bg-muted" />
           <div className="h-40 animate-pulse rounded-2xl bg-muted" />
         </div>
-      ) : rows.length === 0 && shopLinks.length === 0 ? (
+      ) : rows.length === 0 ? (
         <p className="mt-4 text-sm text-muted-foreground">No verified certificates yet.</p>
       ) : (
-        <>
-        {shopLinks.length > 0 && (
-          <ul className="mt-4 grid gap-3 md:grid-cols-2">
-            {shopLinks.map((link) => (
-              <li key={link.key} className="rounded-2xl border bg-card p-4 shadow-soft">
-                <div className="flex flex-wrap items-start justify-between gap-2">
-                  <p className="font-semibold">{link.label}</p>
-                  <span className="rounded-full bg-secondary px-2 py-0.5 text-xs font-semibold text-muted-foreground">From the shop</span>
-                </div>
-                <a href={link.href} target="_blank" rel="nofollow noopener noreferrer" className="mt-4 inline-flex min-h-10 w-full items-center justify-center rounded-xl border px-3 text-sm font-semibold hover:border-primary hover:text-primary sm:w-auto">
-                  View shop COA
-                </a>
-              </li>
-            ))}
-          </ul>
-        )}
-        {rows.length === 0 ? <p className="mt-4 text-sm text-muted-foreground">No verified certificates yet.</p> : (
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           {rows.map((coa) => {
             const title = forVendor ? coa.productName : coa.vendorName;
@@ -96,8 +94,6 @@ export function CoaList({ scope, shopLinks = [] }: { scope: { productId: string 
             );
           })}
         </div>
-        )}
-        </>
       )}
     </section>
   );
