@@ -1,4 +1,5 @@
 import { supabase } from "@/integrations/supabase/client";
+import { isSampleVendor } from "@/lib/catalog";
 import { sitemapEntriesFrom, utcDay, type SitemapEntry, type SitemapRecord } from "@/lib/sitemap";
 import { loadGuides } from "@/lib/seo-guides-read";
 
@@ -51,7 +52,7 @@ function newestDay(values: Array<string | null>): string | null {
 async function readCatalog(): Promise<{ products: SitemapRecord[]; vendors: SitemapRecord[]; posts: SitemapRecord[] }> {
   const [products, vendors, posts] = await Promise.all([
     client.from("products").select("slug, created_at, prices(updated_at)"),
-    client.from("vendors").select("slug, created_at, prices(updated_at)"),
+    client.from("vendors").select("slug, website, created_at, prices(updated_at)"),
     client.from("blog_posts").select("slug, published_at").eq("published", true),
   ]);
   if (products.error) throw new Error(products.error.message);
@@ -59,9 +60,18 @@ async function readCatalog(): Promise<{ products: SitemapRecord[]; vendors: Site
   if (posts.error) throw new Error(posts.error.message);
   return {
     products: asRecords(products.data, "created_at"),
-    vendors: asRecords(vendors.data, "created_at"),
+    vendors: asRecords(publicVendors(vendors.data), "created_at"),
     posts: asRecords(posts.data, "published_at"),
   };
+}
+
+function publicVendors(value: unknown): unknown[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter((item) => {
+    if (!item || typeof item !== "object") return false;
+    const website = (item as { website?: string }).website;
+    return !isSampleVendor({ website });
+  });
 }
 
 function asRecords(value: unknown, createdKey: string): SitemapRecord[] {

@@ -1,5 +1,6 @@
 import { queryOptions } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
+import { isSampleVendor } from "@/lib/catalog";
 import { scoreVendors, type ScoreCertificate, type ScoreHistoryPoint, type ScoreOffer, type ScoreVendor } from "@/lib/vendor-score";
 
 type QueryError = { message: string; code?: string };
@@ -38,17 +39,15 @@ export async function loadVendorScores() {
 }
 
 async function loadVendors(): Promise<Array<ScoreVendor & { offers: ScoreOffer[] }>> {
-  const result = await client.from("vendors").select("id, slug, name, prices(id, product_id, size, price, in_stock)").order("name");
+  const result = await client.from("vendors").select("id, slug, name, website, prices(id, product_id, size, price, in_stock)").order("name");
   if (result.error) throw new Error(result.error.message);
-  return asRows(result.data).map((vendor) => {
+  return asRows(result.data).flatMap((vendor) => {
+    if (isSampleVendor({ website: text(vendor, "website") })) return [];
     const id = text(vendor, "id");
-    return {
-      id,
-      slug: text(vendor, "slug"),
-      name: text(vendor, "name"),
-      offers: asOffers(id, vendor.prices),
-    };
-  }).filter((vendor) => vendor.id && vendor.slug && vendor.name);
+    const row = { id, slug: text(vendor, "slug"), name: text(vendor, "name"), offers: asOffers(id, vendor.prices) };
+    if (!row.id || !row.slug || !row.name) return [];
+    return [row];
+  });
 }
 
 async function loadCertificates(): Promise<ScoreCertificate[] | null> {

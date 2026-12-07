@@ -6,17 +6,22 @@ import { historyForPrices } from "@/lib/price-history-read";
 import { money } from "@/lib/money";
 import type { HistoryPoint } from "@/lib/price-history";
 
+export function isSampleVendor(vendor: { website?: string | null } | null | undefined): boolean {
+  return (vendor?.website ?? "").includes("example.com");
+}
+
 export const productsQuery = () =>
   queryOptions({
     queryKey: ["products"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("id, slug, name, category, description, prices(price, in_stock)")
+        .select("id, slug, name, category, description, prices(price, in_stock, vendors(website))")
         .order("name");
       if (error) throw error;
       return data.map((p) => {
-        const nums = p.prices.map((x) => Number(x.price));
+        const offers = p.prices.filter((price) => !isSampleVendor(price.vendors));
+        const nums = offers.map((x) => Number(x.price));
         return { ...p, lowest: nums.length ? Math.min(...nums) : null, offers: nums.length };
       });
     },
@@ -28,12 +33,13 @@ export const productQuery = (slug: string) =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("*, prices(id, size, price, in_stock, updated_at, vendors(slug, name, rating, ships_from, coupon_code))")
+        .select("*, prices(id, size, price, in_stock, updated_at, vendors(slug, name, rating, ships_from, coupon_code, website))")
         .eq("slug", slug)
         .maybeSingle();
       if (error) throw error;
       if (!data) throw notFound();
-      return { ...data, prices: [...data.prices].sort((a, b) => Number(a.price) - Number(b.price)) };
+      const prices = data.prices.filter((price) => !isSampleVendor(price.vendors));
+      return { ...data, prices: prices.sort((a, b) => Number(a.price) - Number(b.price)) };
     },
   });
 
@@ -43,7 +49,7 @@ export const vendorsQuery = () =>
     queryFn: async () => {
       const { data, error } = await supabase.from("vendors").select("*, prices(id)").order("rating", { ascending: false });
       if (error) throw error;
-      return data;
+      return data.filter((vendor) => !isSampleVendor(vendor));
     },
   });
 
@@ -57,7 +63,7 @@ export const vendorQuery = (slug: string) =>
         .eq("slug", slug)
         .maybeSingle();
       if (error) throw error;
-      if (!data) throw notFound();
+      if (!data || isSampleVendor(data)) throw notFound();
       return data;
     },
   });

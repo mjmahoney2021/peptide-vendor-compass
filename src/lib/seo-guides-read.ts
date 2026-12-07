@@ -1,6 +1,7 @@
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { isSampleVendor } from "@/lib/catalog";
 import { buildGuides, type GuideOffer, type GuidePage, type GuideProduct, type GuideScore, type GuideVendor } from "@/lib/seo-guides";
 import { loadVendorScores } from "@/lib/vendor-score-read";
 
@@ -50,12 +51,14 @@ export async function ensureGuide(queryClient: QueryClient, path: string): Promi
 async function readRows(): Promise<{ products: GuideProduct[]; vendors: GuideVendor[]; offers: GuideOffer[] }> {
   const [products, vendors] = await Promise.all([
     client.from("products").select("id, slug, name, category, description, prices(id, vendor_id, size, price, in_stock, updated_at)"),
-    client.from("vendors").select("id, slug, name, ships_from, coupon_code"),
+    client.from("vendors").select("id, slug, name, ships_from, coupon_code, website"),
   ]);
   if (products.error) throw new Error(products.error.message);
   if (vendors.error) throw new Error(vendors.error.message);
   const productRows = asRecords(products.data);
-  const offers = productRows.flatMap((product) => offersFrom(text(product, "id"), product.prices));
+  const vendorRecords = asRecords(vendors.data).filter((vendor) => !isSampleVendor({ website: text(vendor, "website") }));
+  const vendorIds = new Set(vendorRecords.map((vendor) => text(vendor, "id")));
+  const offers = productRows.flatMap((product) => offersFrom(text(product, "id"), product.prices)).filter((offer) => vendorIds.has(offer.vendorId));
   return {
     products: productRows.flatMap((product) => {
       const id = text(product, "id");
@@ -64,7 +67,7 @@ async function readRows(): Promise<{ products: GuideProduct[]; vendors: GuideVen
       if (!id || !slug || !name) return [];
       return [{ id, slug, name, category: text(product, "category"), description: text(product, "description") }];
     }),
-    vendors: asRecords(vendors.data).flatMap((vendor) => {
+    vendors: vendorRecords.flatMap((vendor) => {
       const id = text(vendor, "id");
       const slug = text(vendor, "slug");
       const name = text(vendor, "name");
