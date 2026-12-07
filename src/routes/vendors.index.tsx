@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
-import { Star } from "lucide-react";
+import { ShopCode } from "@/components/shop-code";
 import { seo, vendorsQuery } from "@/lib/catalog";
 import { isFeatured } from "@/lib/featured";
 import { SponsoredLabel } from "@/components/vendor-spotlight";
@@ -36,7 +36,7 @@ function Vendors() {
           <Link key={v.id} to="/vendors/$slug" params={{ slug: v.slug }} className="rounded-2xl border bg-card p-5 shadow-soft hover:border-primary/40">
             <div className="flex items-center justify-between gap-2">
               <h2 className="truncate font-display text-lg font-semibold">{v.name}</h2>
-              <span className="flex shrink-0 items-center gap-2 text-sm">{isFeatured(v) && <SponsoredLabel />}<Star className="h-4 w-4 fill-current text-warning" />{v.rating}</span>
+              <span className="flex shrink-0 items-center gap-2 text-sm">{isFeatured(v) && <SponsoredLabel />}{v.coupon_code && <ShopCode code={v.coupon_code} />}</span>
             </div>
             <p className="mt-2 text-sm text-muted-foreground">{v.description}</p>
             <p className="mt-3 text-xs text-muted-foreground">

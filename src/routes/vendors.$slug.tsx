@@ -7,6 +7,7 @@ import { CoaList, type ShopCoaLink } from "@/components/coa-list";
 import { coaListQuery, goUrl, money, perMg, seo, vendorQuery } from "@/lib/catalog";
 import { vendorScoresQuery } from "@/lib/vendor-score-read";
 import { guidesQuery } from "@/lib/seo-guides-read";
+import { ShopCode } from "@/components/shop-code";
 import { isFeatured, SPONSORED_DISCLOSURE } from "@/lib/featured";
 import { SponsoredLabel } from "@/components/vendor-spotlight";
 
@@ -71,9 +72,8 @@ function Vendor() {
       )}
       <p className="mt-3 max-w-2xl text-muted-foreground">{v.description}</p>
       <div className="mt-4 flex flex-wrap gap-3 text-sm">
-        <span className="rounded-full border px-3 py-1">★ {v.rating}</span>
         <span className="rounded-full border px-3 py-1">Ships from {v.ships_from}</span>
-        {v.coupon_code && <span className="rounded-full bg-accent px-3 py-1 text-accent-foreground">Coupon: {v.coupon_code}</span>}
+        {v.coupon_code && <span className="rounded-full border px-3 py-1"><ShopCode code={v.coupon_code} /></span>}
       </div>
       {card && <VendorScoreSummary card={card} />}
       {scores.isError && <p className="mt-8 text-sm text-muted-foreground">Scores are unavailable right now.</p>}

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { hashToken } from "@/lib/alerts";
-import { safeAffiliateDestination, safeReferrer } from "@/lib/affiliate-link";
+import { safeAffiliateDestination, safeReferrer, withShopCode } from "@/lib/affiliate-link";
 
 const PRICE_ID = /^[0-9a-f-]{36}$/i;
 
@@ -14,12 +14,13 @@ export const Route = createFileRoute("/api/public/go/$priceId")({
           const db = supabaseAdmin as unknown as AdminDb;
           const { data, error } = await db
             .from("prices")
-            .select("affiliate_url, product_id, vendor_id, in_stock")
+            .select("affiliate_url, product_id, vendor_id, in_stock, vendors(coupon_code)")
             .eq("id", params.priceId)
             .maybeSingle();
           if (error || !data?.affiliate_url || !data.product_id || !data.vendor_id) return text("Not found", 404);
           if (data.in_stock !== true) return text("This offer is out of stock.", 404);
-          const destination = safeAffiliateDestination(data.affiliate_url, data.product_id);
+          const tagged = safeAffiliateDestination(data.affiliate_url, data.product_id);
+          const destination = tagged ? withShopCode(tagged, shopCode(data.vendors)) : null;
           if (!destination) return text("This offer link is unavailable.", 404);
           const source = safeReferrer(request.headers.get("referer"));
           const agent = request.headers.get("user-agent")?.slice(0, 300) ?? "";
@@ -64,7 +65,7 @@ type ClickRow = {
 type Query = {
   select: (columns: string) => Query;
   eq: (column: string, value: string) => Query;
-  maybeSingle: () => PromiseLike<{ data: { affiliate_url?: string; product_id?: string; vendor_id?: string; in_stock?: boolean } | null; error: { message: string } | null }>;
+  maybeSingle: () => PromiseLike<{ data: { affiliate_url?: string; product_id?: string; vendor_id?: string; in_stock?: boolean; vendors?: unknown } | null; error: { message: string } | null }>;
   insert: (values: Record<string, unknown>) => PromiseLike<{ error: { code?: string; message: string } | null }>;
 };
 
@@ -83,6 +84,13 @@ async function recordClick(client: AdminDb, row: ClickRow): Promise<boolean> {
 function missingColumn(error: { code?: string; message: string }): boolean {
   const message = error.message.toLowerCase();
   return error.code === "PGRST204" || error.code === "42703" || message.includes("schema cache") || message.includes("column");
+}
+
+function shopCode(value: unknown): string {
+  const row = Array.isArray(value) ? value[0] : value;
+  if (!row || typeof row !== "object" || !("coupon_code" in row)) return "";
+  const code = (row as { coupon_code?: unknown }).coupon_code;
+  return typeof code === "string" ? code : "";
 }
 
 function text(message: string, status: number): Response {

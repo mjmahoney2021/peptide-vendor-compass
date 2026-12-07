@@ -20,6 +20,23 @@ export function safeAffiliateDestination(value: string, content: string): string
   return url.toString();
 }
 
+const SHOP_CODE = /^[A-Za-z0-9-]{2,32}$/;
+
+export function withShopCode(destination: string, code: string | null | undefined): string {
+  const coupon = (code ?? "").trim();
+  if (!SHOP_CODE.test(coupon)) return destination;
+  let url: URL;
+  try {
+    url = new URL(destination);
+  } catch {
+    return destination;
+  }
+  const values = [...url.searchParams.values()].map((value) => value.toLowerCase());
+  if (values.includes(coupon.toLowerCase()) || url.searchParams.has("coupon")) return destination;
+  url.searchParams.set("coupon", coupon);
+  return url.toString();
+}
+
 export function safeReferrer(value: string | null): { referrer: string | null; path: string | null } {
   if (!value) return { referrer: null, path: null };
   try {

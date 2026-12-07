@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { safeAffiliateDestination, safeReferrer, signupAllowed } from "../lib/affiliate-link.ts";
+import { safeAffiliateDestination, safeReferrer, signupAllowed, withShopCode } from "../lib/affiliate-link.ts";
 
 describe("launch controls", () => {
   it("allows only https affiliate destinations and adds campaign labels", () => {
@@ -13,6 +13,14 @@ describe("launch controls", () => {
     expect(destination).toContain("utm_content=bpc-157");
     const existing = safeAffiliateDestination("https://vendor.example/item?utm_source=keep", "bpc-157");
     expect(existing).toContain("utm_source=keep");
+  });
+
+  it("adds the shop code to the visit link and leaves a code that is already there", () => {
+    const tagged = safeAffiliateDestination("https://vendor.example/item", "bpc-157");
+    expect(withShopCode(tagged ?? "", "COMPARA")).toContain("coupon=COMPARA");
+    expect(withShopCode("https://vendor.example/item?ref=COMPARA", "COMPARA")).not.toContain("coupon=");
+    expect(withShopCode("https://vendor.example/item?coupon=SHOP", "COMPARA")).toContain("coupon=SHOP");
+    expect(withShopCode("https://vendor.example/item", "bad code")).not.toContain("coupon=");
   });
 
   it("keeps the referring path and drops the query string", () => {

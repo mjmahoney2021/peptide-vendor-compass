@@ -2,15 +2,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Search } from "lucide-react";
-import { productsQuery, seo } from "@/lib/catalog";
+import { productsQuery, seo, vendorsQuery } from "@/lib/catalog";
 import { featuredVendorsQuery } from "@/lib/featured-read";
 import { ProductCard } from "@/components/product-card";
+import { ShopCode } from "@/components/shop-code";
 import { VendorSpotlight } from "@/components/vendor-spotlight";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: seo("Compare peptide prices in pesos", "Shops that ship in Colombia, on one list. Dollar prices are converted at the official daily rate so you can compare a vial.") }),
   loader: ({ context }) => {
     const products = context.queryClient.ensureQueryData(productsQuery());
+    void context.queryClient.prefetchQuery(vendorsQuery()).catch(() => undefined);
     void context.queryClient.prefetchQuery(featuredVendorsQuery()).catch(() => undefined);
     return products;
   },
@@ -20,6 +22,8 @@ export const Route = createFileRoute("/")({
 function Index() {
   const { data } = useSuspenseQuery(productsQuery());
   const featured = useQuery(featuredVendorsQuery());
+  const vendors = useQuery(vendorsQuery());
+  const coded = (vendors.data ?? []).flatMap((vendor) => vendor.coupon_code ? [{ slug: vendor.slug, name: vendor.name, code: vendor.coupon_code }] : []);
   const [q, setQ] = useState("");
   const term = q.trim().toLowerCase();
   const list = term ? data.filter((product) => `${product.name} ${product.category}`.toLowerCase().includes(term)) : data;
@@ -51,6 +55,20 @@ function Index() {
           {list.length === 0 && <p className="text-muted-foreground">Nothing matches “{q}”.</p>}
         </div>
       </section>
+      {coded.length > 0 && (
+        <section className="mx-auto max-w-6xl px-4 pb-4">
+          <h2 className="font-display text-2xl font-bold">Shop codes</h2>
+          <p className="mt-2 max-w-2xl text-sm text-muted-foreground">Enter the code at the shop’s checkout. The shop counts orders that use it. The prices above stay the listed price.</p>
+          <div className="mt-4 flex gap-3 overflow-x-auto pb-2">
+            {coded.map((vendor) => (
+              <Link key={vendor.slug} to="/vendors/$slug" params={{ slug: vendor.slug }} className="min-w-52 shrink-0 rounded-2xl border bg-card p-4 hover:border-primary/40">
+                <p className="truncate font-semibold">{vendor.name}</p>
+                <div className="mt-2"><ShopCode code={vendor.code} /></div>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
       <VendorSpotlight vendors={featured.data ?? []} />
     </>
   );

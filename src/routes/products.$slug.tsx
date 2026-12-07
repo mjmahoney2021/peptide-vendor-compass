@@ -1,8 +1,8 @@
 import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Star } from "lucide-react";
 import { AlertSignup } from "@/components/alert-signup";
+import { ShopCode } from "@/components/shop-code";
 import { CoaList, type ShopCoaLink } from "@/components/coa-list";
 import { RelatedGuides } from "@/components/guide-article";
 import { PriceHistoryChart } from "@/components/price-history-chart";
@@ -113,7 +113,7 @@ function Product() {
       <div className="mt-4 overflow-x-auto rounded-2xl border bg-card">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-secondary text-left text-muted-foreground">
-            <tr><th className="p-4">Vendor</th><th className="p-4">Price</th><th className="p-4">Per mg</th><th className="p-4">Coupon</th><th className="p-4">Purity</th><th className="p-4">Stock</th><th className="p-4" /></tr>
+            <tr><th className="p-4">Vendor</th><th className="p-4">Price</th><th className="p-4">Per mg</th><th className="p-4">Code</th><th className="p-4">Purity</th><th className="p-4">Stock</th><th className="p-4" /></tr>
           </thead>
           <tbody>
             {ordered.map((r) => {
@@ -124,11 +124,11 @@ function Product() {
                   <td className="p-4">
                     {r.vendors && <Link to="/vendors/$slug" params={{ slug: r.vendors.slug }} className="font-semibold hover:text-primary">{r.vendors.name}</Link>}
                     {pinned.includes(r) && <div className="mt-1"><SponsoredLabel /></div>}
-                    <div className="flex items-center gap-1 text-xs text-muted-foreground"><Star className="h-3 w-3 fill-current text-warning" />{r.vendors?.rating} · {r.vendors?.ships_from}</div>
+                    <div className="text-xs text-muted-foreground">{r.vendors?.ships_from}</div>
                   </td>
                   <td className="p-4 font-bold">{money(r.price)} {r.id === best?.id && r.in_stock && <span className="ml-1 rounded bg-success/15 px-1.5 py-0.5 text-xs font-semibold text-success">Lowest</span>}</td>
                   <td className="p-4">{unit == null ? "—" : money(unit)}</td>
-                  <td className="p-4">{r.vendors?.coupon_code ? <code className="rounded bg-accent px-2 py-0.5 text-xs">{r.vendors.coupon_code}</code> : "—"}</td>
+                  <td className="p-4">{r.vendors?.coupon_code ? <ShopCode code={r.vendors.coupon_code} /> : "—"}</td>
                   <td className="p-4">{certificate ? formatPurity(certificate.purity) : "—"}{r.coaUrl && <a href={r.coaUrl} target="_blank" rel="nofollow noopener noreferrer" className="mt-1 block text-xs font-semibold text-primary hover:underline">Shop COA</a>}</td>
                   <td className="p-4">{r.in_stock ? <span className="rounded bg-success/15 px-1.5 py-0.5 text-xs font-semibold text-success">In stock</span> : <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">Out of stock</span>}</td>
                   <td className="p-4 text-right">{r.in_stock ? <a href={goUrl(r.id)} rel="sponsored nofollow noopener" target="_blank" className="rounded-lg border px-3 py-1.5 font-medium hover:border-primary hover:text-primary">Visit</a> : <span className="text-muted-foreground">Unavailable</span>}</td>
@@ -138,7 +138,7 @@ function Product() {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">Prices can change. A shop that lists dollars is shown in pesos at the official daily rate. We may earn a commission when you leave through a shop link.</p>
+      <p className="mt-3 text-xs text-muted-foreground">Enter the shop’s code at checkout. The shop counts orders that use it. Prices can change. A shop that lists dollars is shown in pesos at the official daily rate.</p>
       <AlertSignup target="product" slug={data.slug} name={data.name} />
       <CoaList scope={{ productId: data.id }} shopLinks={shopCertificateLinks(ordered)} />
       {data.prices.length > 0 && (
