@@ -15,7 +15,7 @@ function PrivacyPolicy() {
       sections={[
         {
           heading: "What we collect",
-          body: "If you subscribe to an alert, we store your email address, the product or vendor you chose, and confirmation status. If you follow a vendor link, we store the offer id, the product, the vendor, the page path you came from, campaign labels, and a hash of the browser string. We do not store the raw browser string. The age acknowledgment is stored in your browser and is not sent to us.",
+          body: "If you subscribe to an alert, we store your email address, the product or vendor you chose, and confirmation status. If a shop sends a claim, we store the shop name, website, WhatsApp number, optional code, optional certificate link, and note. If you follow a vendor link, we store the offer id, the product, the vendor, the page path you came from, campaign labels, and a hash of the browser string. We do not store the raw browser string. The age acknowledgment is stored in your browser and is not sent to us.",
         },
         {
           heading: "Why we collect it",

@@ -18,6 +18,7 @@ export function Header() {
         <nav className="flex items-center gap-4 sm:gap-6">
           <Link to="/products" search={{ q: "" }} className={nav}>Products</Link>
           <Link to="/vendors" className={nav}>Vendors</Link>
+          <Link to="/vendors/apply" className={nav}>Claim a shop</Link>
           <Link to="/guides" className={nav}>Guides</Link>
           <Link to="/blog" className={nav}>Blog</Link>
         </nav>

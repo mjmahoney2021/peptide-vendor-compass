@@ -21,8 +21,12 @@ import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as ProductsIndexRouteImport } from './routes/products.index'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 import { Route as VendorsIndexRouteImport } from './routes/vendors.index'
+import { Route as VendorsApplyRouteImport } from './routes/vendors.apply'
+import { Route as VendorsBoardTokenRouteImport } from './routes/vendors.board.$token'
 import { Route as VendorsSlugRouteImport } from './routes/vendors.$slug'
 import { Route as ApiPublicGoPriceIdRouteImport } from './routes/api/public/go.$priceId'
+import { Route as ApiPublicVendorApplicationsRouteImport } from './routes/api/public/vendor-applications'
+import { Route as ApiPublicVendorBoardTokenRouteImport } from './routes/api/public/vendor-board.$token'
 import { Route as ApiPublicPricesPriceIdHistoryRouteImport } from './routes/api/public/prices.$priceId.history'
 import { Route as ApiPublicProductsSlugHistoryRouteImport } from './routes/api/public/products.$slug.history'
 import { Route as ApiPublicCoaCoaIdRouteImport } from './routes/api/public/coa.$coaId'
@@ -101,9 +105,29 @@ const VendorsIndexRoute = VendorsIndexRouteImport.update({
   path: '/vendors/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const VendorsApplyRoute = VendorsApplyRouteImport.update({
+  id: '/vendors/apply',
+  path: '/vendors/apply',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const VendorsBoardTokenRoute = VendorsBoardTokenRouteImport.update({
+  id: '/vendors/board/$token',
+  path: '/vendors/board/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const VendorsSlugRoute = VendorsSlugRouteImport.update({
   id: '/vendors/$slug',
   path: '/vendors/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVendorApplicationsRoute = ApiPublicVendorApplicationsRouteImport.update({
+  id: '/api/public/vendor-applications',
+  path: '/api/public/vendor-applications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVendorBoardTokenRoute = ApiPublicVendorBoardTokenRouteImport.update({
+  id: '/api/public/vendor-board/$token',
+  path: '/api/public/vendor-board/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicGoPriceIdRoute = ApiPublicGoPriceIdRouteImport.update({
@@ -207,6 +231,8 @@ export interface FileRoutesByFullPath {
   '/affiliate-disclosure': typeof AffiliateDisclosureRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/vendors/apply': typeof VendorsApplyRoute
+  '/vendors/board/$token': typeof VendorsBoardTokenRoute
   '/vendors/$slug': typeof VendorsSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/products/': typeof ProductsIndexRoute
@@ -215,6 +241,8 @@ export interface FileRoutesByFullPath {
   '/api/public/prices/$priceId/history': typeof ApiPublicPricesPriceIdHistoryRoute
   '/api/public/products/$slug/history': typeof ApiPublicProductsSlugHistoryRoute
   '/api/public/coa/$coaId': typeof ApiPublicCoaCoaIdRoute
+  '/api/public/vendor-applications': typeof ApiPublicVendorApplicationsRoute
+  '/api/public/vendor-board/$token': typeof ApiPublicVendorBoardTokenRoute
   '/api/public/alerts': typeof ApiPublicAlertsRoute
   '/api/public/alerts/confirm': typeof ApiPublicAlertsConfirmRoute
   '/api/public/alerts/unsubscribe': typeof ApiPublicAlertsUnsubscribeRoute
@@ -240,6 +268,8 @@ export interface FileRoutesByTo {
   '/affiliate-disclosure': typeof AffiliateDisclosureRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/vendors/apply': typeof VendorsApplyRoute
+  '/vendors/board/$token': typeof VendorsBoardTokenRoute
   '/vendors/$slug': typeof VendorsSlugRoute
   '/blog': typeof BlogIndexRoute
   '/products': typeof ProductsIndexRoute
@@ -248,6 +278,8 @@ export interface FileRoutesByTo {
   '/api/public/prices/$priceId/history': typeof ApiPublicPricesPriceIdHistoryRoute
   '/api/public/products/$slug/history': typeof ApiPublicProductsSlugHistoryRoute
   '/api/public/coa/$coaId': typeof ApiPublicCoaCoaIdRoute
+  '/api/public/vendor-applications': typeof ApiPublicVendorApplicationsRoute
+  '/api/public/vendor-board/$token': typeof ApiPublicVendorBoardTokenRoute
   '/api/public/alerts': typeof ApiPublicAlertsRoute
   '/api/public/alerts/confirm': typeof ApiPublicAlertsConfirmRoute
   '/api/public/alerts/unsubscribe': typeof ApiPublicAlertsUnsubscribeRoute
@@ -274,6 +306,8 @@ export interface FileRoutesById {
   '/affiliate-disclosure': typeof AffiliateDisclosureRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
+  '/vendors/apply': typeof VendorsApplyRoute
+  '/vendors/board/$token': typeof VendorsBoardTokenRoute
   '/vendors/$slug': typeof VendorsSlugRoute
   '/blog/': typeof BlogIndexRoute
   '/products/': typeof ProductsIndexRoute
@@ -282,6 +316,8 @@ export interface FileRoutesById {
   '/api/public/prices/$priceId/history': typeof ApiPublicPricesPriceIdHistoryRoute
   '/api/public/products/$slug/history': typeof ApiPublicProductsSlugHistoryRoute
   '/api/public/coa/$coaId': typeof ApiPublicCoaCoaIdRoute
+  '/api/public/vendor-applications': typeof ApiPublicVendorApplicationsRoute
+  '/api/public/vendor-board/$token': typeof ApiPublicVendorBoardTokenRoute
   '/api/public/alerts': typeof ApiPublicAlertsRoute
   '/api/public/alerts/confirm': typeof ApiPublicAlertsConfirmRoute
   '/api/public/alerts/unsubscribe': typeof ApiPublicAlertsUnsubscribeRoute
@@ -309,6 +345,8 @@ export interface FileRouteTypes {
     | '/affiliate-disclosure'
     | '/blog/$slug'
     | '/products/$slug'
+    | '/vendors/apply'
+    | '/vendors/board/$token'
     | '/vendors/$slug'
     | '/blog/'
     | '/products/'
@@ -317,6 +355,8 @@ export interface FileRouteTypes {
     | '/api/public/prices/$priceId/history'
     | '/api/public/products/$slug/history'
     | '/api/public/coa/$coaId'
+    | '/api/public/vendor-applications'
+    | '/api/public/vendor-board/$token'
     | '/api/public/alerts'
     | '/api/public/alerts/confirm'
     | '/api/public/alerts/unsubscribe'
@@ -342,6 +382,8 @@ export interface FileRouteTypes {
     | '/affiliate-disclosure'
     | '/blog/$slug'
     | '/products/$slug'
+    | '/vendors/apply'
+    | '/vendors/board/$token'
     | '/vendors/$slug'
     | '/blog'
     | '/products'
@@ -350,6 +392,8 @@ export interface FileRouteTypes {
     | '/api/public/prices/$priceId/history'
     | '/api/public/products/$slug/history'
     | '/api/public/coa/$coaId'
+    | '/api/public/vendor-applications'
+    | '/api/public/vendor-board/$token'
     | '/api/public/alerts'
     | '/api/public/alerts/confirm'
     | '/api/public/alerts/unsubscribe'
@@ -375,6 +419,8 @@ export interface FileRouteTypes {
     | '/affiliate-disclosure'
     | '/blog/$slug'
     | '/products/$slug'
+    | '/vendors/apply'
+    | '/vendors/board/$token'
     | '/vendors/$slug'
     | '/blog/'
     | '/products/'
@@ -383,6 +429,8 @@ export interface FileRouteTypes {
     | '/api/public/prices/$priceId/history'
     | '/api/public/products/$slug/history'
     | '/api/public/coa/$coaId'
+    | '/api/public/vendor-applications'
+    | '/api/public/vendor-board/$token'
     | '/api/public/alerts'
     | '/api/public/alerts/confirm'
     | '/api/public/alerts/unsubscribe'
@@ -409,6 +457,8 @@ export interface RootRouteChildren {
   AffiliateDisclosureRoute: typeof AffiliateDisclosureRoute
   BlogSlugRoute: typeof BlogSlugRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
+  VendorsApplyRoute: typeof VendorsApplyRoute
+  VendorsBoardTokenRoute: typeof VendorsBoardTokenRoute
   VendorsSlugRoute: typeof VendorsSlugRoute
   BlogIndexRoute: typeof BlogIndexRoute
   ProductsIndexRoute: typeof ProductsIndexRoute
@@ -417,6 +467,8 @@ export interface RootRouteChildren {
   ApiPublicPricesPriceIdHistoryRoute: typeof ApiPublicPricesPriceIdHistoryRoute
   ApiPublicProductsSlugHistoryRoute: typeof ApiPublicProductsSlugHistoryRoute
   ApiPublicCoaCoaIdRoute: typeof ApiPublicCoaCoaIdRoute
+  ApiPublicVendorApplicationsRoute: typeof ApiPublicVendorApplicationsRoute
+  ApiPublicVendorBoardTokenRoute: typeof ApiPublicVendorBoardTokenRoute
   ApiPublicAlertsRoute: typeof ApiPublicAlertsRoute
   ApiPublicAlertsConfirmRoute: typeof ApiPublicAlertsConfirmRoute
   ApiPublicAlertsUnsubscribeRoute: typeof ApiPublicAlertsUnsubscribeRoute
@@ -519,11 +571,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VendorsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/vendors/apply': {
+      id: '/vendors/apply'
+      path: '/vendors/apply'
+      fullPath: '/vendors/apply'
+      preLoaderRoute: typeof VendorsApplyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/vendors/board/$token': {
+      id: '/vendors/board/$token'
+      path: '/vendors/board/$token'
+      fullPath: '/vendors/board/$token'
+      preLoaderRoute: typeof VendorsBoardTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/vendors/$slug': {
       id: '/vendors/$slug'
       path: '/vendors/$slug'
       fullPath: '/vendors/$slug'
       preLoaderRoute: typeof VendorsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/vendor-applications': {
+      id: '/api/public/vendor-applications'
+      path: '/api/public/vendor-applications'
+      fullPath: '/api/public/vendor-applications'
+      preLoaderRoute: typeof ApiPublicVendorApplicationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/vendor-board/$token': {
+      id: '/api/public/vendor-board/$token'
+      path: '/api/public/vendor-board/$token'
+      fullPath: '/api/public/vendor-board/$token'
+      preLoaderRoute: typeof ApiPublicVendorBoardTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/go/$priceId': {
@@ -665,6 +745,8 @@ const rootRouteChildren: RootRouteChildren = {
   AffiliateDisclosureRoute: AffiliateDisclosureRoute,
   BlogSlugRoute: BlogSlugRoute,
   ProductsSlugRoute: ProductsSlugRoute,
+  VendorsApplyRoute: VendorsApplyRoute,
+  VendorsBoardTokenRoute: VendorsBoardTokenRoute,
   VendorsSlugRoute: VendorsSlugRoute,
   BlogIndexRoute: BlogIndexRoute,
   ProductsIndexRoute: ProductsIndexRoute,
@@ -673,6 +755,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicPricesPriceIdHistoryRoute: ApiPublicPricesPriceIdHistoryRoute,
   ApiPublicProductsSlugHistoryRoute: ApiPublicProductsSlugHistoryRoute,
   ApiPublicCoaCoaIdRoute: ApiPublicCoaCoaIdRoute,
+  ApiPublicVendorApplicationsRoute: ApiPublicVendorApplicationsRoute,
+  ApiPublicVendorBoardTokenRoute: ApiPublicVendorBoardTokenRoute,
   ApiPublicAlertsRoute: ApiPublicAlertsRoute,
   ApiPublicAlertsConfirmRoute: ApiPublicAlertsConfirmRoute,
   ApiPublicAlertsUnsubscribeRoute: ApiPublicAlertsUnsubscribeRoute,

@@ -6,7 +6,9 @@ import { AlertSignup } from "@/components/alert-signup";
 import { CoaList } from "@/components/coa-list";
 import { RelatedGuides } from "@/components/guide-article";
 import { PriceHistoryChart } from "@/components/price-history-chart";
+import { SponsoredLabel } from "@/components/vendor-spotlight";
 import { formatPurity } from "@/lib/coa";
+import { isFeatured, pinSponsored } from "@/lib/featured";
 import { coaListQuery, goUrl, milligrams, money, perMg, productPriceHistoryQuery, productQuery, seo } from "@/lib/catalog";
 import { guidesQuery } from "@/lib/seo-guides-read";
 
@@ -60,7 +62,9 @@ function Product() {
   const [chosen, setChosen] = useState("");
   const active = sizes.includes(chosen) ? chosen : defaultSize(data.prices);
   const rows = data.prices.filter((price) => price.size === active).sort((left, right) => Number(right.in_stock) - Number(left.in_stock) || Number(left.price) - Number(right.price));
+  const ordered = pinSponsored(rows);
   const best = rows.find((price) => price.in_stock) ?? rows[0];
+  const pinned = ordered.filter((price) => price.in_stock && isFeatured(price.vendors ?? {}));
   const purityFor = (vendorSlug: string | undefined) => certificates.data?.find((coa) => coa.vendorSlug === vendorSlug);
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
@@ -87,19 +91,21 @@ function Product() {
           <button key={size} type="button" onClick={() => setChosen(size)} className={`rounded-full border px-3 py-1.5 text-sm font-medium ${size === active ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary"}`}>{size}</button>
         ))}
       </div>
+      {pinned.length > 0 && <p className="mt-3 text-sm text-muted-foreground">A Sponsored row is a paid placement. It sits above this size and does not change which vial is Lowest.</p>}
       <div className="mt-4 overflow-x-auto rounded-2xl border bg-card">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-secondary text-left text-muted-foreground">
             <tr><th className="p-4">Vendor</th><th className="p-4">Price</th><th className="p-4">Per mg</th><th className="p-4">Coupon</th><th className="p-4">Purity</th><th className="p-4">Stock</th><th className="p-4" /></tr>
           </thead>
           <tbody>
-            {rows.map((r) => {
+            {ordered.map((r) => {
               const certificate = purityFor(r.vendors?.slug);
               const unit = perMg(r.price, r.size);
               return (
                 <tr key={r.id} className="border-t">
                   <td className="p-4">
                     {r.vendors && <Link to="/vendors/$slug" params={{ slug: r.vendors.slug }} className="font-semibold hover:text-primary">{r.vendors.name}</Link>}
+                    {pinned.includes(r) && <div className="mt-1"><SponsoredLabel /></div>}
                     <div className="flex items-center gap-1 text-xs text-muted-foreground"><Star className="h-3 w-3 fill-current text-warning" />{r.vendors?.rating} · {r.vendors?.ships_from}</div>
                   </td>
                   <td className="p-4 font-bold">{money(r.price)} {r.id === best?.id && r.in_stock && <span className="ml-1 rounded bg-success/15 px-1.5 py-0.5 text-xs font-semibold text-success">Lowest</span>}</td>

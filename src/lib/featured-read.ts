@@ -29,6 +29,15 @@ export function featuredVendorsQuery() {
   });
 }
 
+export async function featuredVendorSlugs(): Promise<Set<string>> {
+  const result = await client.from("vendors").select("slug, featured").eq("featured", true).order("name");
+  if (result.error) {
+    if (featuredColumnMissing(result.error)) return new Set();
+    throw new Error(result.error.message);
+  }
+  return new Set(asRows(result.data).map((row) => text(row, "slug")).filter(Boolean));
+}
+
 export async function loadFeaturedVendors(): Promise<FeaturedVendor[]> {
   const result = await client.from("vendors").select("id, slug, name, description, ships_from").eq("featured", true).order("name");
   if (result.error) {

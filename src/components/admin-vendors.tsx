@@ -92,7 +92,7 @@ export function AdminVendors() {
       <div className="rounded-2xl border bg-card">
         <div className="border-b p-4">
           <h2 className="font-semibold">Featured placement</h2>
-          <p className="mt-1 text-sm text-muted-foreground">Checked vendors appear in the homepage spotlight with a Sponsored label. Price order and scores stay the same.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Checked vendors appear in the homepage spotlight and at the top of a product size, with a Sponsored label. The lowest price stays the cheapest in-stock vial.</p>
           {!ready && <p className="mt-2 text-sm text-muted-foreground">The featured flag is not on the vendors table yet.</p>}
         </div>
         <div className="divide-y">

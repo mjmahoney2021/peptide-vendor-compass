@@ -22,6 +22,7 @@ describe("sitemap", () => {
       "/products",
       "/products/bpc-157",
       "/vendors",
+      "/vendors/apply",
       "/vendors/northpeak-labs",
       "/blog",
       "/blog/how-to-compare-peptide-vendors",
@@ -46,6 +47,7 @@ describe("sitemap", () => {
     expect(robots).toContain("Disallow: /admin");
     expect(robots).toContain("Disallow: /login");
     expect(robots).toContain("Disallow: /api/");
+    expect(robots).toContain("Disallow: /vendors/board");
     expect(publicOrigin("https://example.com/sitemap.xml")).toBe("https://example.com");
     expect(publicOrigin("javascript:alert(1)")).toBeNull();
     expect(renderSitemap("https://example.com", [{ path: "/products/a&b", lastmod: null }])).toContain("https://example.com/products/a&amp;b");

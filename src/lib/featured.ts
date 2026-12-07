@@ -19,6 +19,12 @@ export function spotlightVendors<T extends { name: string; featured: boolean }>(
   return vendors.filter((vendor) => vendor.featured).sort((left, right) => left.name.localeCompare(right.name));
 }
 
+export function pinSponsored<T extends { in_stock: boolean; vendors?: object | null }>(rows: T[]): T[] {
+  const sponsored = rows.filter((row) => row.in_stock && isFeatured(row.vendors ?? {}));
+  const rest = rows.filter((row) => !sponsored.includes(row));
+  return [...sponsored, ...rest];
+}
+
 export function featuredColumnMissing(error: { code?: string; message?: string } | null): boolean {
   if (!error) return false;
   const message = (error.message ?? "").toLowerCase();

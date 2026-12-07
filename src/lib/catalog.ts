@@ -3,6 +3,7 @@ import { notFound } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { listVerifiedCoas } from "@/lib/coa-read";
 import { historyForPrices } from "@/lib/price-history-read";
+import { featuredVendorSlugs } from "@/lib/featured-read";
 import { milligrams, money, perMg } from "@/lib/money";
 import type { HistoryPoint } from "@/lib/price-history";
 
@@ -66,8 +67,17 @@ export const productQuery = (slug: string) =>
         .maybeSingle();
       if (error) throw error;
       if (!data) throw notFound();
+      const featured = await featuredVendorSlugs().catch(() => new Set<string>());
       const prices = data.prices.filter((price) => !isSampleVendor(price.vendors));
-      return { ...data, prices: prices.sort((a, b) => Number(a.price) - Number(b.price)) };
+      return {
+        ...data,
+        prices: prices
+          .sort((a, b) => Number(a.price) - Number(b.price))
+          .map((price) => ({
+            ...price,
+            vendors: price.vendors ? { ...price.vendors, featured: featured.has(price.vendors.slug) } : price.vendors,
+          })),
+      };
     },
   });
 
