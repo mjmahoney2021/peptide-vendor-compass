@@ -7,7 +7,7 @@ import { SponsoredLabel } from "@/components/vendor-spotlight";
 import { vendorScoresQuery } from "@/lib/vendor-score-read";
 
 export const Route = createFileRoute("/vendors/")({
-  head: () => ({ meta: seo("Peptide vendors", "Ratings, shipping regions and coupons for every peptide vendor we track.") }),
+  head: () => ({ meta: seo("Shops", "Shops that ship in Colombia, ranked from prices, stock, and published certificates.") }),
   loader: ({ context }) => {
     const vendors = context.queryClient.ensureQueryData(vendorsQuery());
     void context.queryClient.prefetchQuery(vendorScoresQuery()).catch(() => undefined);
@@ -27,7 +27,8 @@ function Vendors() {
   });
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="font-display text-3xl font-bold">Vendors</h1>
+      <h1 className="font-display text-3xl font-bold">Shops</h1>
+      <p className="mt-3 max-w-2xl text-muted-foreground">Shops that ship in Colombia. The rank comes from prices, stock, and published certificates. A Sponsored label is a paid placement. It does not change which vial is cheapest.</p>
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         {ordered.map((v) => {
           const card = rank.get(v.id);

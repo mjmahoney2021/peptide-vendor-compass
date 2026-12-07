@@ -14,7 +14,7 @@ export const Route = createFileRoute("/guides/")({
   loader: ({ context }) => context.queryClient.ensureQueryData(guidesQuery()),
   head: ({ loaderData }) => ({
     meta: loaderData && loaderData.length > 0
-      ? seo("Peptide buying guides", "Best vendor, cheapest price, vendor reviews, and product comparisons generated from current listings.")
+      ? seo("Guides", "Short pages from the prices on this site: the cheapest vial, a shop review, and a side-by-side of two peptides.")
       : [{ title: "Guides | Compara Peptidos" }, { name: "robots", content: "noindex" }],
     links: loaderData && loaderData.length > 0 ? [{ rel: "canonical", href: "/guides" }] : [],
   }),
@@ -26,7 +26,7 @@ function Guides() {
   return (
     <div className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="font-display text-3xl font-bold">Guides</h1>
-      <p className="mt-3 text-muted-foreground">Pages are published from current prices and vendor scores. A guide appears when it can say something the product or vendor page does not already cover.</p>
+      <p className="mt-3 text-muted-foreground">Short pages written from the prices on this site: the cheapest vial, a look at one shop, and a side-by-side of two peptides.</p>
       {pages.length === 0 && <p className="mt-8 text-muted-foreground">Guides appear when a product is sold by more than one vendor.</p>}
       {groups.map((group) => {
         const items = pages.filter((page) => page.kind === group.kind);

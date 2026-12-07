@@ -1,6 +1,6 @@
 export const SPONSORED_LABEL = "Sponsored";
 
-export const SPONSORED_DISCLOSURE = "Featured vendors pay for homepage placement. Price order and vendor scores stay the same.";
+export const SPONSORED_DISCLOSURE = "These shops pay to appear here. It does not change which vial is cheapest.";
 
 export type FeaturedVendor = {
   id: string;

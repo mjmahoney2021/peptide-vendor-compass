@@ -95,11 +95,11 @@ function Product() {
         </div>
         {best && (
           <div className="rounded-2xl border bg-card p-5 shadow-soft">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">{best.in_stock ? "Best price" : "Listed price"}</p>
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">{best.in_stock ? "Lowest in stock" : "Last listed price"}</p>
             <p className="mt-1 text-3xl font-bold">{money(best.price)}</p>
             <p className="text-sm text-muted-foreground">{best.size} at {best.vendors?.name}{perMg(best.price, best.size) == null ? "" : ` · ${money(perMg(best.price, best.size) ?? 0)}/mg`}</p>
             <p className={`mt-2 text-sm font-medium ${best.in_stock ? "text-success" : "text-muted-foreground"}`}>{best.in_stock ? "In stock" : "Out of stock"}</p>
-            {deal ? <a href={goUrl(deal.id)} rel="sponsored nofollow noopener" target="_blank" className="mt-4 block rounded-xl bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground hover:bg-primary/90">Go to deal</a> : <p className="mt-4 rounded-xl border border-dashed py-2.5 text-center text-sm text-muted-foreground">No shop has this size in stock</p>}
+            {deal ? <a href={goUrl(deal.id)} rel="sponsored nofollow noopener" target="_blank" className="mt-4 block rounded-xl bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground hover:bg-primary/90">Visit shop</a> : <p className="mt-4 rounded-xl border border-dashed py-2.5 text-center text-sm text-muted-foreground">No shop has this size in stock</p>}
           </div>
         )}
       </div>
@@ -109,7 +109,7 @@ function Product() {
           <button key={size} type="button" onClick={() => setChosen(size)} className={`rounded-full border px-3 py-1.5 text-sm font-medium ${size === active ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary"}`}>{size}</button>
         ))}
       </div>
-      {pinned.length > 0 && <p className="mt-3 text-sm text-muted-foreground">A Sponsored row is a paid placement. It sits above this size and does not change which vial is Lowest.</p>}
+      {pinned.length > 0 && <p className="mt-3 text-sm text-muted-foreground">A Sponsored row is a paid placement. It sits above this size and does not change which vial is cheapest.</p>}
       <div className="mt-4 overflow-x-auto rounded-2xl border bg-card">
         <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-secondary text-left text-muted-foreground">
@@ -138,7 +138,7 @@ function Product() {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">Prices may change. A shop that lists dollars is shown in pesos at the official daily rate. We may earn a commission from vendor links.</p>
+      <p className="mt-3 text-xs text-muted-foreground">Prices can change. A shop that lists dollars is shown in pesos at the official daily rate. We may earn a commission when you leave through a shop link.</p>
       <AlertSignup target="product" slug={data.slug} name={data.name} />
       <CoaList scope={{ productId: data.id }} shopLinks={shopCertificateLinks(ordered)} />
       {data.prices.length > 0 && (

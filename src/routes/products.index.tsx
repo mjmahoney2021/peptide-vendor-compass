@@ -5,7 +5,7 @@ import { ProductCard } from "@/components/product-card";
 
 export const Route = createFileRoute("/products/")({
   validateSearch: (s: Record<string, unknown>) => ({ q: typeof s["q"] === "string" ? s["q"] : "" }),
-  head: () => ({ meta: seo("All research peptides", "Browse every research peptide we track and compare vendor prices.") }),
+  head: () => ({ meta: seo("Peptides", "Every peptide we track, with the lowest in-stock price for each vial size.") }),
   loader: ({ context }) => context.queryClient.ensureQueryData(productsQuery()),
   component: Products,
 });
@@ -18,7 +18,8 @@ function Products() {
   const list = term ? data.filter((p) => `${p.name} ${p.category}`.toLowerCase().includes(term)) : data;
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <h1 className="font-display text-3xl font-bold">Products</h1>
+      <h1 className="font-display text-3xl font-bold">Peptides</h1>
+      <p className="mt-3 max-w-2xl text-muted-foreground">Every peptide we track. Open one to see the shops, the price per milligram, and a certificate link when the shop publishes one.</p>
       <input
         value={q}
         onChange={(e) => void navigate({ to: ".", search: { q: e.target.value }, replace: true })}

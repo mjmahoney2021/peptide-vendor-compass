@@ -18,8 +18,8 @@ function AffiliateDisclosure() {
           body: "Some vendor links are affiliate links. If you buy after using one, we may earn a commission. That does not change the price the vendor charges you. Outbound links are labeled and pass through our click redirect.",
         },
         {
-          heading: "Featured vendors",
-          body: "A vendor marked Sponsored pays for homepage placement. Sponsored placement does not change price order or vendor scores.",
+          heading: "Sponsored shops",
+          body: "A shop marked Sponsored pays to appear on the homepage and above a vial size. That payment does not change which vial is cheapest, and it does not change the shop score.",
         },
         {
           heading: "What we record",

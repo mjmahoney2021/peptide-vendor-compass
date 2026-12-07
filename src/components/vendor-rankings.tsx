@@ -27,7 +27,7 @@ export function VendorScoreSummary({ card }: { card: VendorScorecard }) {
           </article>
         ))}
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">The overall score averages the categories that have data: price 25, quality 20, COA coverage 20, availability 20, and historical reliability 15.</p>
+      <p className="mt-3 text-xs text-muted-foreground">The score blends the categories that have data: price 25, quality 20, certificates 20, stock 20, and how steady the price has been 15. A higher score is not a recommendation to buy.</p>
     </section>
   );
 }

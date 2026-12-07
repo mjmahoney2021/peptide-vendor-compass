@@ -15,8 +15,8 @@ describe("featured vendors", () => {
 
   it("uses a sponsored label that leaves ranking and price order alone", () => {
     expect(SPONSORED_LABEL).toBe("Sponsored");
-    expect(SPONSORED_DISCLOSURE).toContain("homepage placement");
-    expect(SPONSORED_DISCLOSURE).toContain("Price order and vendor scores stay the same");
+    expect(SPONSORED_DISCLOSURE).toContain("pay to appear here");
+    expect(SPONSORED_DISCLOSURE).toContain("does not change which vial is cheapest");
     expect(featuredColumnMissing({ code: "PGRST204", message: "featured column missing" })).toBe(true);
     expect(featuredColumnMissing({ message: "permission denied" })).toBe(false);
   });

@@ -29,10 +29,10 @@ function ReconstitutionPage() {
     <div className="mx-auto max-w-3xl px-4 py-12">
       <h1 className="font-display text-4xl font-bold">Reconstitution calculator</h1>
       <p className="mt-3 text-muted-foreground">
-        Enter the amount in the vial, the water you add, and the amount you want to measure. The numbers below are the division of those three figures.
+        Enter the amount in the vial, the water you add, and the amount you want to measure. The results are that division, nothing more.
       </p>
       <p className="mt-3 text-sm text-muted-foreground">
-        The starting numbers are an example you can replace. This page does not recommend a dose. Read the <Link to="/research-disclaimer" className="underline">research disclaimer</Link>.
+        The numbers already in the boxes are an example. Change them to match the vial in front of you. This is not a dose. Read the <Link to="/research-disclaimer" className="underline">research disclaimer</Link>.
       </p>
       <form className="mt-8 grid gap-4 rounded-2xl border bg-card p-5 shadow-soft sm:grid-cols-3" onSubmit={(event) => event.preventDefault()}>
         <label className="block text-xs font-medium text-muted-foreground">

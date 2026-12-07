@@ -14,7 +14,7 @@ export function VendorSpotlight({ vendors }: { vendors: FeaturedVendor[] }) {
   return (
     <section className="mx-auto max-w-6xl px-4 py-12" aria-labelledby="vendor-spotlight-heading">
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <h2 id="vendor-spotlight-heading" className="font-display text-2xl font-bold">Vendor spotlight</h2>
+        <h2 id="vendor-spotlight-heading" className="font-display text-2xl font-bold">Sponsored shops</h2>
         <SponsoredDisclosure />
       </div>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">

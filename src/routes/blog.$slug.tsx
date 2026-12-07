@@ -17,7 +17,7 @@ function Post() {
   const { data } = useSuspenseQuery(postQuery(slug));
   return (
     <article className="mx-auto max-w-3xl px-4 py-12">
-      <Link to="/blog" className="text-sm text-muted-foreground hover:text-foreground">← Blog</Link>
+      <Link to="/blog" className="text-sm text-muted-foreground hover:text-foreground">← Notes</Link>
       <p className="mt-6 text-sm text-muted-foreground">{new Date(data.published_at).toLocaleDateString()}</p>
       <h1 className="mt-2 font-display text-4xl font-bold">{data.title}</h1>
       <div className="mt-8 space-y-4 text-lg leading-relaxed">

@@ -42,7 +42,7 @@ function Apply() {
 
   return (
     <div className="mx-auto max-w-xl px-4 py-12">
-      <Link to="/vendors" className="text-sm text-muted-foreground hover:text-foreground">← Vendors</Link>
+      <Link to="/vendors" className="text-sm text-muted-foreground hover:text-foreground">← Shops</Link>
       <h1 className="mt-4 font-display text-3xl font-bold">Claim your shop</h1>
       <p className="mt-3 text-muted-foreground">Your shop can already be listed for free. This form sends a code and a certificate for review. It does not change prices or turn on a sponsored spot.</p>
       <form onSubmit={(event) => void submit(event)} className="mt-8 space-y-4">

@@ -20,7 +20,7 @@ export function CoaList({ scope, shopLinks = [] }: { scope: { productId: string 
       <h2 id="coa-heading" className="font-display text-2xl font-bold">
         Certificates of analysis
       </h2>
-      <p className="mt-1 text-sm text-muted-foreground">Verified lab results for this {forVendor ? "vendor" : "product"}. A shop link is the certificate page that shop publishes.</p>
+      <p className="mt-1 text-sm text-muted-foreground">A verified certificate was reviewed on this site. A shop link opens the certificate page that shop publishes.</p>
       {shopLinks.length > 0 && (
         <ul className="mt-4 grid gap-3 md:grid-cols-2">
           {shopLinks.map((link) => (

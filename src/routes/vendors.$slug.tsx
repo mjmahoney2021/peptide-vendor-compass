@@ -61,7 +61,7 @@ function Vendor() {
   const card = scores.data?.find((item) => item.vendorId === v.id) ?? null;
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
-      <Link to="/vendors" className="text-sm text-muted-foreground hover:text-foreground">← All vendors</Link>
+      <Link to="/vendors" className="text-sm text-muted-foreground hover:text-foreground">← Shops</Link>
       <h1 className="mt-4 font-display text-4xl font-bold">{v.name}</h1>
       {isFeatured(v) && (
         <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
@@ -80,7 +80,7 @@ function Vendor() {
       {scores.data && <VendorRankingList cards={scores.data} currentId={v.id} />}
       <RelatedGuides vendorSlug={v.slug} />
       <AlertSignup target="vendor" slug={v.slug} name={v.name} />
-      <h2 className="mt-10 font-display text-2xl font-bold">Products</h2>
+      <h2 className="mt-10 font-display text-2xl font-bold">What this shop lists</h2>
       <div className="mt-4 divide-y rounded-2xl border bg-card">
         {v.prices.map((r) => (
           <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4 sm:flex sm:justify-between">
