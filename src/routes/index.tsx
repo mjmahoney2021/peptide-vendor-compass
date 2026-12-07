@@ -45,7 +45,7 @@ function Index() {
           <h2 className="font-display text-2xl font-bold">Prices by vial size</h2>
           <Link to="/products" search={{ q: "" }} className="text-sm font-medium text-primary">Filter the list →</Link>
         </div>
-        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">The amount under each size is the lowest in-stock vial at that size. A cheaper vial can still cost more per milligram.</p>
+        <p className="mt-2 max-w-2xl text-sm text-muted-foreground">The amount under each size is the lowest in-stock vial at that size. A size with no vial available is marked out of stock.</p>
         <div className="mt-6 grid gap-3">
           {list.map((p) => <ProductCard key={p.id} p={p} />)}
           {list.length === 0 && <p className="text-muted-foreground">No products match “{q}”.</p>}

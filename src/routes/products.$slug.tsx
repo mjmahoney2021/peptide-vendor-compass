@@ -64,6 +64,7 @@ function Product() {
   const rows = data.prices.filter((price) => price.size === active).sort((left, right) => Number(right.in_stock) - Number(left.in_stock) || Number(left.price) - Number(right.price));
   const ordered = pinSponsored(rows);
   const best = rows.find((price) => price.in_stock) ?? rows[0];
+  const deal = rows.find((price) => price.in_stock);
   const pinned = ordered.filter((price) => price.in_stock && isFeatured(price.vendors ?? {}));
   const purityFor = (vendorSlug: string | undefined) => certificates.data?.find((coa) => coa.vendorSlug === vendorSlug);
   return (
@@ -78,10 +79,11 @@ function Product() {
         </div>
         {best && (
           <div className="rounded-2xl border bg-card p-5 shadow-soft">
-            <p className="text-xs uppercase tracking-wide text-muted-foreground">Best price</p>
+            <p className="text-xs uppercase tracking-wide text-muted-foreground">{best.in_stock ? "Best price" : "Listed price"}</p>
             <p className="mt-1 text-3xl font-bold">{money(best.price)}</p>
             <p className="text-sm text-muted-foreground">{best.size} at {best.vendors?.name}{perMg(best.price, best.size) == null ? "" : ` · ${money(perMg(best.price, best.size) ?? 0)}/mg`}</p>
-            <a href={goUrl(best.id)} rel="sponsored nofollow noopener" target="_blank" className="mt-4 block rounded-xl bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground hover:bg-primary/90">Go to deal</a>
+            <p className={`mt-2 text-sm font-medium ${best.in_stock ? "text-success" : "text-muted-foreground"}`}>{best.in_stock ? "In stock" : "Out of stock"}</p>
+            {deal ? <a href={goUrl(deal.id)} rel="sponsored nofollow noopener" target="_blank" className="mt-4 block rounded-xl bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground hover:bg-primary/90">Go to deal</a> : <p className="mt-4 rounded-xl border border-dashed py-2.5 text-center text-sm text-muted-foreground">No shop has this size in stock</p>}
           </div>
         )}
       </div>
@@ -112,8 +114,8 @@ function Product() {
                   <td className="p-4">{unit == null ? "—" : money(unit)}</td>
                   <td className="p-4">{r.vendors?.coupon_code ? <code className="rounded bg-accent px-2 py-0.5 text-xs">{r.vendors.coupon_code}</code> : "—"}</td>
                   <td className="p-4">{certificate ? formatPurity(certificate.purity) : "—"}</td>
-                  <td className="p-4">{r.in_stock ? <span className="text-success">In stock</span> : <span className="text-muted-foreground">Out of stock</span>}</td>
-                  <td className="p-4 text-right"><a href={goUrl(r.id)} rel="sponsored nofollow noopener" target="_blank" className="rounded-lg border px-3 py-1.5 font-medium hover:border-primary hover:text-primary">Visit</a></td>
+                  <td className="p-4">{r.in_stock ? <span className="rounded bg-success/15 px-1.5 py-0.5 text-xs font-semibold text-success">In stock</span> : <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">Out of stock</span>}</td>
+                  <td className="p-4 text-right">{r.in_stock ? <a href={goUrl(r.id)} rel="sponsored nofollow noopener" target="_blank" className="rounded-lg border px-3 py-1.5 font-medium hover:border-primary hover:text-primary">Visit</a> : <span className="text-muted-foreground">Unavailable</span>}</td>
                 </tr>
               );
             })}

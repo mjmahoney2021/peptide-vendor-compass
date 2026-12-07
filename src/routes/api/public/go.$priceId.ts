@@ -14,10 +14,11 @@ export const Route = createFileRoute("/api/public/go/$priceId")({
           const db = supabaseAdmin as unknown as AdminDb;
           const { data, error } = await db
             .from("prices")
-            .select("affiliate_url, product_id, vendor_id")
+            .select("affiliate_url, product_id, vendor_id, in_stock")
             .eq("id", params.priceId)
             .maybeSingle();
           if (error || !data?.affiliate_url || !data.product_id || !data.vendor_id) return text("Not found", 404);
+          if (data.in_stock !== true) return text("This offer is out of stock.", 404);
           const destination = safeAffiliateDestination(data.affiliate_url, data.product_id);
           if (!destination) return text("This offer link is unavailable.", 404);
           const source = safeReferrer(request.headers.get("referer"));
@@ -63,7 +64,7 @@ type ClickRow = {
 type Query = {
   select: (columns: string) => Query;
   eq: (column: string, value: string) => Query;
-  maybeSingle: () => PromiseLike<{ data: { affiliate_url?: string; product_id?: string; vendor_id?: string } | null; error: { message: string } | null }>;
+  maybeSingle: () => PromiseLike<{ data: { affiliate_url?: string; product_id?: string; vendor_id?: string; in_stock?: boolean } | null; error: { message: string } | null }>;
   insert: (values: Record<string, unknown>) => PromiseLike<{ error: { code?: string; message: string } | null }>;
 };
 

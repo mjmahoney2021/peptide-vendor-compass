@@ -17,8 +17,9 @@ export function ProductCard({ p }: { p: { slug: string; name: string; category: 
             <li key={size.size} className="min-w-28 rounded-xl bg-secondary px-3 py-2">
               <p className="text-xs text-muted-foreground">{size.size}</p>
               <p className="font-semibold">{money(size.lowest)}</p>
-              <p className="text-xs text-muted-foreground">
-                {size.perMg == null ? `${size.shops} shops` : `${money(size.perMg)}/mg · ${size.shops}`}
+              <p className={`text-xs ${size.inStock ? "text-success" : "text-muted-foreground"}`}>
+                {size.inStock ? "In stock" : "Out of stock"}
+                {size.perMg == null ? "" : ` · ${money(size.perMg)}/mg`}
               </p>
             </li>
           ))}

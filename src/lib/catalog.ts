@@ -16,25 +16,27 @@ export type CatalogSize = {
   lowest: number;
   perMg: number | null;
   shops: number;
+  inStock: boolean;
 };
 
 export function sizeSummaries(prices: { size: string | null; price: number | string; in_stock: boolean | null }[]): CatalogSize[] {
-  const stocked = prices.filter((price) => price.in_stock !== false);
-  const source = stocked.length > 0 ? stocked : prices;
-  const groups = new Map<string, { lowest: number; shops: number }>();
-  for (const price of source) {
+  const groups = new Map<string, { stocked: number[]; listed: number[] }>();
+  for (const price of prices) {
     const size = price.size?.trim() ?? "";
     const amount = Number(price.price);
     if (!size || !Number.isFinite(amount)) continue;
-    const current = groups.get(size);
-    if (!current) groups.set(size, { lowest: amount, shops: 1 });
-    else {
-      current.shops += 1;
-      if (amount < current.lowest) current.lowest = amount;
-    }
+    const current = groups.get(size) ?? { stocked: [], listed: [] };
+    current.listed.push(amount);
+    if (price.in_stock === true) current.stocked.push(amount);
+    groups.set(size, current);
   }
   return [...groups.entries()]
-    .map(([size, row]) => ({ size, lowest: row.lowest, perMg: perMg(row.lowest, size), shops: row.shops }))
+    .map(([size, row]) => {
+      const available = row.stocked.length > 0;
+      const amounts = available ? row.stocked : row.listed;
+      const lowest = Math.min(...amounts);
+      return { size, lowest, perMg: perMg(lowest, size), shops: amounts.length, inStock: available };
+    })
     .sort((left, right) => (milligrams(left.size) ?? Number.MAX_SAFE_INTEGER) - (milligrams(right.size) ?? Number.MAX_SAFE_INTEGER));
 }
 

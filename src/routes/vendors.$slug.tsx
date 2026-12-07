@@ -70,11 +70,12 @@ function Vendor() {
           <div key={r.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 p-4 sm:flex sm:justify-between">
             <div className="min-w-0">
               {r.products && <Link to="/products/$slug" params={{ slug: r.products.slug }} className="font-semibold hover:text-primary">{r.products.name}</Link>}
-              <p className="text-xs text-muted-foreground">{r.size}{perMg(r.price, r.size) == null ? "" : ` · ${money(perMg(r.price, r.size) ?? 0)}/mg`} · {r.in_stock ? "In stock" : "Out of stock"}</p>
+              <p className="text-xs text-muted-foreground">{r.size}{perMg(r.price, r.size) == null ? "" : ` · ${money(perMg(r.price, r.size) ?? 0)}/mg`}</p>
+              <p className={`text-xs font-medium ${r.in_stock ? "text-success" : "text-muted-foreground"}`}>{r.in_stock ? "In stock" : "Out of stock"}</p>
             </div>
             <div className="flex shrink-0 items-center gap-3">
               <span className="font-bold">{money(r.price)}</span>
-              <a href={goUrl(r.id)} rel="sponsored nofollow noopener" target="_blank" className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground">Visit</a>
+              {r.in_stock ? <a href={goUrl(r.id)} rel="sponsored nofollow noopener" target="_blank" className="rounded-lg bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground">Visit</a> : <span className="rounded-lg border border-dashed px-3 py-1.5 text-sm text-muted-foreground">Out of stock</span>}
             </div>
           </div>
         ))}
