@@ -13,13 +13,14 @@ export function Header() {
   const nav = "text-sm font-medium text-muted-foreground hover:text-foreground [&.active]:text-foreground";
   return (
     <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4">
+      <div className="mx-auto flex min-h-16 max-w-6xl items-center justify-between gap-4 px-4 py-2">
         <Logo />
-        <nav className="flex items-center gap-4 sm:gap-6">
+        <nav className="flex flex-wrap items-center justify-end gap-x-4 gap-y-1 sm:gap-6">
           <Link to="/products" search={{ q: "" }} className={nav}>Products</Link>
           <Link to="/vendors" className={nav}>Vendors</Link>
           <Link to="/vendors/apply" className={nav}>Claim a shop</Link>
           <Link to="/guides" className={nav}>Guides</Link>
+          <Link to="/reconstitution" className={nav}>Calculator</Link>
           <Link to="/blog" className={nav}>Blog</Link>
         </nav>
       </div>
@@ -39,6 +40,7 @@ export function Footer() {
           <p>We may earn a commission when you buy through links on this site.</p>
           <Link to="/terms" className="hover:text-foreground">Terms</Link>
           <Link to="/privacy-policy" className="hover:text-foreground">Privacy</Link>
+          <Link to="/reconstitution" className="hover:text-foreground">Reconstitution calculator</Link>
           <Link to="/research-disclaimer" className="hover:text-foreground">Research disclaimer</Link>
           <Link to="/affiliate-disclosure" className="hover:text-foreground">Affiliate disclosure</Link>
           <Link to="/admin" className="hover:text-foreground">Admin</Link>

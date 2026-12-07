@@ -15,6 +15,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
 import { Route as ResearchDisclaimerRouteImport } from './routes/research-disclaimer'
+import { Route as ReconstitutionRouteImport } from './routes/reconstitution'
 import { Route as AffiliateDisclosureRouteImport } from './routes/affiliate-disclosure'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
@@ -73,6 +74,11 @@ const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
 const ResearchDisclaimerRoute = ResearchDisclaimerRouteImport.update({
   id: '/research-disclaimer',
   path: '/research-disclaimer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ReconstitutionRoute = ReconstitutionRouteImport.update({
+  id: '/reconstitution',
+  path: '/reconstitution',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AffiliateDisclosureRoute = AffiliateDisclosureRouteImport.update({
@@ -228,6 +234,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/research-disclaimer': typeof ResearchDisclaimerRoute
+  '/reconstitution': typeof ReconstitutionRoute
   '/affiliate-disclosure': typeof AffiliateDisclosureRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -265,6 +272,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/research-disclaimer': typeof ResearchDisclaimerRoute
+  '/reconstitution': typeof ReconstitutionRoute
   '/affiliate-disclosure': typeof AffiliateDisclosureRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -303,6 +311,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/privacy-policy': typeof PrivacyPolicyRoute
   '/research-disclaimer': typeof ResearchDisclaimerRoute
+  '/reconstitution': typeof ReconstitutionRoute
   '/affiliate-disclosure': typeof AffiliateDisclosureRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
@@ -342,6 +351,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/privacy-policy'
     | '/research-disclaimer'
+    | '/reconstitution'
     | '/affiliate-disclosure'
     | '/blog/$slug'
     | '/products/$slug'
@@ -379,6 +389,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/privacy-policy'
     | '/research-disclaimer'
+    | '/reconstitution'
     | '/affiliate-disclosure'
     | '/blog/$slug'
     | '/products/$slug'
@@ -416,6 +427,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/privacy-policy'
     | '/research-disclaimer'
+    | '/reconstitution'
     | '/affiliate-disclosure'
     | '/blog/$slug'
     | '/products/$slug'
@@ -454,6 +466,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   PrivacyPolicyRoute: typeof PrivacyPolicyRoute
   ResearchDisclaimerRoute: typeof ResearchDisclaimerRoute
+  ReconstitutionRoute: typeof ReconstitutionRoute
   AffiliateDisclosureRoute: typeof AffiliateDisclosureRoute
   BlogSlugRoute: typeof BlogSlugRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
@@ -527,6 +540,13 @@ declare module '@tanstack/react-router' {
       path: '/research-disclaimer'
       fullPath: '/research-disclaimer'
       preLoaderRoute: typeof ResearchDisclaimerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reconstitution': {
+      id: '/reconstitution'
+      path: '/reconstitution'
+      fullPath: '/reconstitution'
+      preLoaderRoute: typeof ReconstitutionRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/affiliate-disclosure': {
@@ -742,6 +762,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   PrivacyPolicyRoute: PrivacyPolicyRoute,
   ResearchDisclaimerRoute: ResearchDisclaimerRoute,
+  ReconstitutionRoute: ReconstitutionRoute,
   AffiliateDisclosureRoute: AffiliateDisclosureRoute,
   BlogSlugRoute: BlogSlugRoute,
   ProductsSlugRoute: ProductsSlugRoute,

@@ -29,7 +29,7 @@ function Index() {
         <div className="mx-auto max-w-6xl px-4 py-12 text-center sm:py-16">
           <p className="text-sm font-semibold uppercase tracking-widest text-primary">Colombia · pesos</p>
           <h1 className="mx-auto mt-3 max-w-3xl font-display text-4xl font-bold tracking-tight sm:text-6xl">Compare peptide prices in Colombia.</h1>
-          <p className="mx-auto mt-5 max-w-xl text-lg text-muted-foreground">Public prices from shops that ship in Colombia. Each price is for one vial size, with the cost per milligram beside it.</p>
+          <p className="mx-auto mt-5 max-w-xl text-lg text-muted-foreground">Public prices from shops that ship in Colombia. Each price is for one vial size, with the cost per milligram beside it. Use the <Link to="/reconstitution" className="font-medium text-primary">reconstitution calculator</Link> to divide a vial by the water you add.</p>
           <form
             onSubmit={(e) => e.preventDefault()}
             className="mx-auto mt-8 flex max-w-xl items-center gap-2 rounded-2xl border bg-card p-2 shadow-elegant"

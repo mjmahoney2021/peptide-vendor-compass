@@ -36,6 +36,7 @@ export function sitemapEntriesFrom(source: SitemapSource): SitemapEntry[] {
     { path: "/blog", lastmod: postDate },
     ...posts.map((record) => ({ path: `/blog/${record.slug}`, lastmod: record.updatedAt })),
     ...guideEntries(source.guides),
+    { path: "/reconstitution", lastmod: null },
     { path: "/terms", lastmod: null },
     { path: "/privacy-policy", lastmod: null },
     { path: "/research-disclaimer", lastmod: null },

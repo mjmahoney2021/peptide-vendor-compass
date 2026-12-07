@@ -26,6 +26,7 @@ describe("sitemap", () => {
       "/vendors/northpeak-labs",
       "/blog",
       "/blog/how-to-compare-peptide-vendors",
+      "/reconstitution",
       "/terms",
       "/privacy-policy",
       "/research-disclaimer",
