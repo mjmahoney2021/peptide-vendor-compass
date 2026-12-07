@@ -3,7 +3,7 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Star } from "lucide-react";
 import { AlertSignup } from "@/components/alert-signup";
-import { CoaList } from "@/components/coa-list";
+import { CoaList, type ShopCoaLink } from "@/components/coa-list";
 import { RelatedGuides } from "@/components/guide-article";
 import { PriceHistoryChart } from "@/components/price-history-chart";
 import { SponsoredLabel } from "@/components/vendor-spotlight";
@@ -43,6 +43,22 @@ export const Route = createFileRoute("/products/$slug")({
   notFoundComponent: () => <p className="mx-auto max-w-6xl px-4 py-20">Product not found. <Link to="/products" search={{ q: "" }} className="text-primary">Browse all</Link></p>,
   errorComponent: ({ error }: ErrorComponentProps) => <p className="mx-auto max-w-6xl px-4 py-20">Couldn't load this product: {error instanceof Error ? error.message : "Unknown error"}</p>,
 });
+
+function shopCertificateLinks(prices: { size: string; coaUrl?: string | null; vendors?: { slug: string; name: string } | null }[]): ShopCoaLink[] {
+  const grouped = new Map<string, { label: string; href: string; sizes: string[] }>();
+  for (const price of prices) {
+    if (!price.coaUrl || !price.vendors) continue;
+    const key = `${price.vendors.slug}|${price.coaUrl}`;
+    const current = grouped.get(key);
+    if (current) current.sizes.push(price.size);
+    else grouped.set(key, { label: price.vendors.name, href: price.coaUrl, sizes: [price.size] });
+  }
+  return [...grouped.entries()].map(([key, link]) => ({
+    key,
+    href: link.href,
+    label: link.sizes.length === 1 ? `${link.label} ${link.sizes[0]}` : link.label,
+  }));
+}
 
 function defaultSize(prices: { size: string; in_stock: boolean }[]): string {
   const counts = new Map<string, number>();
@@ -113,7 +129,7 @@ function Product() {
                   <td className="p-4 font-bold">{money(r.price)} {r.id === best?.id && r.in_stock && <span className="ml-1 rounded bg-success/15 px-1.5 py-0.5 text-xs font-semibold text-success">Lowest</span>}</td>
                   <td className="p-4">{unit == null ? "—" : money(unit)}</td>
                   <td className="p-4">{r.vendors?.coupon_code ? <code className="rounded bg-accent px-2 py-0.5 text-xs">{r.vendors.coupon_code}</code> : "—"}</td>
-                  <td className="p-4">{certificate ? formatPurity(certificate.purity) : "—"}</td>
+                  <td className="p-4">{certificate ? formatPurity(certificate.purity) : "—"}{r.coaUrl && <a href={r.coaUrl} target="_blank" rel="nofollow noopener noreferrer" className="mt-1 block text-xs font-semibold text-primary hover:underline">Shop COA</a>}</td>
                   <td className="p-4">{r.in_stock ? <span className="rounded bg-success/15 px-1.5 py-0.5 text-xs font-semibold text-success">In stock</span> : <span className="rounded bg-muted px-1.5 py-0.5 text-xs font-semibold text-muted-foreground">Out of stock</span>}</td>
                   <td className="p-4 text-right">{r.in_stock ? <a href={goUrl(r.id)} rel="sponsored nofollow noopener" target="_blank" className="rounded-lg border px-3 py-1.5 font-medium hover:border-primary hover:text-primary">Visit</a> : <span className="text-muted-foreground">Unavailable</span>}</td>
                 </tr>
@@ -124,7 +140,7 @@ function Product() {
       </div>
       <p className="mt-3 text-xs text-muted-foreground">Prices may change. A shop that lists dollars is shown in pesos at the official daily rate. We may earn a commission from vendor links.</p>
       <AlertSignup target="product" slug={data.slug} name={data.name} />
-      <CoaList scope={{ productId: data.id }} />
+      <CoaList scope={{ productId: data.id }} shopLinks={shopCertificateLinks(ordered)} />
       {data.prices.length > 0 && (
         <PriceHistoryChart
           offers={data.prices.map((price) => ({

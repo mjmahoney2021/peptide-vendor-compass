@@ -7,6 +7,27 @@ import { featuredVendorSlugs } from "@/lib/featured-read";
 import { milligrams, money, perMg } from "@/lib/money";
 import type { HistoryPoint } from "@/lib/price-history";
 
+type PriceCoaClient = {
+  from: (table: "prices") => {
+    select: (columns: string) => {
+      in: (column: string, values: string[]) => Promise<{ data: unknown[] | null; error: { code?: string; message?: string } | null }>;
+    };
+  };
+};
+
+async function certificateLinks(ids: string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  const result = await (supabase as unknown as PriceCoaClient).from("prices").select("id, coa_url").in("id", ids);
+  if (result.error || !result.data) return new Map();
+  const links = new Map<string, string>();
+  for (const row of result.data) {
+    if (!row || typeof row !== "object") continue;
+    const record = row as { id?: unknown; coa_url?: unknown };
+    if (typeof record.id === "string" && typeof record.coa_url === "string" && record.coa_url.startsWith("https://")) links.set(record.id, record.coa_url);
+  }
+  return links;
+}
+
 export function isSampleVendor(vendor: { website?: string | null } | null | undefined): boolean {
   return (vendor?.website ?? "").includes("example.com");
 }
@@ -71,12 +92,14 @@ export const productQuery = (slug: string) =>
       if (!data) throw notFound();
       const featured = await featuredVendorSlugs().catch(() => new Set<string>());
       const prices = data.prices.filter((price) => !isSampleVendor(price.vendors));
+      const certificates = await certificateLinks(prices.map((price) => price.id));
       return {
         ...data,
         prices: prices
           .sort((a, b) => Number(a.price) - Number(b.price))
           .map((price) => ({
             ...price,
+            coaUrl: certificates.get(price.id) ?? null,
             vendors: price.vendors ? { ...price.vendors, featured: featured.has(price.vendors.slug) } : price.vendors,
           })),
       };
@@ -104,7 +127,11 @@ export const vendorQuery = (slug: string) =>
         .maybeSingle();
       if (error) throw error;
       if (!data || isSampleVendor(data)) throw notFound();
-      return data;
+      const certificates = await certificateLinks(data.prices.map((price) => price.id));
+      return {
+        ...data,
+        prices: data.prices.map((price) => ({ ...price, coaUrl: certificates.get(price.id) ?? null })),
+      };
     },
   });
 

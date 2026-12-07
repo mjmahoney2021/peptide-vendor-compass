@@ -1,7 +1,7 @@
 import { inflate as inflateZlib, inflateRaw } from "node:zlib";
 import { promisify } from "node:util";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { discoverCoaTargets, isPublicHttpsUrl, sameVendorHost, vendorHostOf } from "@/lib/coa-discover.ts";
+import { discoverCoaTargets, isPublicHttpsUrl, productCertificateLink, sameVendorHost, vendorHostOf } from "@/lib/coa-discover.ts";
 import { extractCoaFromPdf, type CatalogProduct } from "@/lib/coa-extract.ts";
 import { fetchFirecrawlPage } from "@/lib/crawl-fetch.ts";
 
@@ -11,6 +11,7 @@ const MAX_PDF_BYTES = 8 * 1024 * 1024;
 const MAX_PAGE_BYTES = 1_000_000;
 const MAX_PDFS = 4;
 const MAX_PAGES = 3;
+const MAX_PRODUCT_PAGES = 6;
 
 type QueryError = { message: string; code?: string };
 
@@ -34,12 +35,13 @@ export type DiscoveryResult = {
   stored: number;
   alreadyStored: number;
   incomplete: number;
+  linked: number;
 };
 
 const db = supabaseAdmin as unknown as LooseDb;
 
 export async function discoverVendorCoas(options: { limit: number }): Promise<DiscoveryResult> {
-  const result: DiscoveryResult = { vendors: 0, pdfs: 0, stored: 0, alreadyStored: 0, incomplete: 0 };
+  const result: DiscoveryResult = { vendors: 0, pdfs: 0, stored: 0, alreadyStored: 0, incomplete: 0, linked: 0 };
   const vendors = await loadVendors(options.limit);
   const products = await loadProducts();
   for (const vendor of vendors) {
@@ -48,6 +50,7 @@ export async function discoverVendorCoas(options: { limit: number }): Promise<Di
     const start = vendor.catalogUrl && isPublicHttpsUrl(vendor.catalogUrl) ? vendor.catalogUrl : vendor.website;
     const host = vendorHostOf(start);
     if (!host) continue;
+    result.linked += await linkProductCertificates(vendor.id, host);
     const known = await knownPdfs(vendor.id);
     const pages = await readSite(start, host);
     const found = new Map<string, string>();
@@ -77,9 +80,10 @@ export async function discoverVendorCoas(options: { limit: number }): Promise<Di
 
 export function discoveryMessage(result: DiscoveryResult): string {
   const stored = `${result.stored} certificate${result.stored === 1 ? "" : "s"} added to the review queue`;
+  const linked = result.linked > 0 ? ` ${result.linked} shop certificate link${result.linked === 1 ? "" : "s"} saved.` : "";
   const known = result.alreadyStored > 0 ? `, ${result.alreadyStored} already saved` : "";
   const incomplete = result.incomplete > 0 ? `. ${result.incomplete} PDF${result.incomplete === 1 ? " is" : "s are"} missing fields the current table cannot store yet. Apply migration 0006.` : ".";
-  return `Checked ${result.vendors} vendor site${result.vendors === 1 ? "" : "s"} and downloaded ${result.pdfs} PDF${result.pdfs === 1 ? "" : "s"}. ${stored}${known}${incomplete}`;
+  return `Checked ${result.vendors} vendor site${result.vendors === 1 ? "" : "s"} and downloaded ${result.pdfs} PDF${result.pdfs === 1 ? "" : "s"}. ${stored}${known}${incomplete}${linked}`;
 }
 
 async function readSite(pageUrl: string, vendorHost: string): Promise<{ pages: string[]; pdfs: string[] }> {
@@ -166,6 +170,34 @@ async function loadProducts(): Promise<CatalogProduct[]> {
     const name = text(row, "name");
     return id && name ? [{ id, name }] : [];
   });
+}
+
+async function linkProductCertificates(vendorId: string, vendorHost: string): Promise<number> {
+  const result = await db.from("prices").select("id, affiliate_url, size, coa_url, products(name)").eq("vendor_id", vendorId).limit(80);
+  if (result.error) return 0;
+  const pending = asRows(result.data)
+    .filter((row) => text(row, "coa_url") === "" && isPublicHttpsUrl(text(row, "affiliate_url")))
+    .slice(0, MAX_PRODUCT_PAGES);
+  let linked = 0;
+  for (const row of pending) {
+    const pageUrl = text(row, "affiliate_url");
+    const pageHost = vendorHostOf(pageUrl) ?? vendorHost;
+    const page = await fetchChecked(pageUrl, (url) => sameVendorHost(url.toString(), pageHost), MAX_PAGE_BYTES);
+    if (!page.ok) continue;
+    const hint = `${productName(row.products)} ${text(row, "size")}`;
+    const link = productCertificateLink(decodeText(page.bytes), page.url, pageHost, hint);
+    if (!link || link.length > 2000) continue;
+    const updated = await db.from("prices").update({ coa_url: link }).eq("id", text(row, "id"));
+    if (!updated.error) linked += 1;
+  }
+  return linked;
+}
+
+function productName(value: unknown): string {
+  const row = Array.isArray(value) ? value[0] : value;
+  if (!row || typeof row !== "object") return "";
+  const name = (row as { name?: unknown }).name;
+  return typeof name === "string" ? name : "";
 }
 
 async function knownPdfs(vendorId: string): Promise<Set<string>> {
