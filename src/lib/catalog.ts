@@ -3,11 +3,38 @@ import { notFound } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { listVerifiedCoas } from "@/lib/coa-read";
 import { historyForPrices } from "@/lib/price-history-read";
-import { money } from "@/lib/money";
+import { milligrams, money, perMg } from "@/lib/money";
 import type { HistoryPoint } from "@/lib/price-history";
 
 export function isSampleVendor(vendor: { website?: string | null } | null | undefined): boolean {
   return (vendor?.website ?? "").includes("example.com");
+}
+
+export type CatalogSize = {
+  size: string;
+  lowest: number;
+  perMg: number | null;
+  shops: number;
+};
+
+export function sizeSummaries(prices: { size: string | null; price: number | string; in_stock: boolean | null }[]): CatalogSize[] {
+  const stocked = prices.filter((price) => price.in_stock !== false);
+  const source = stocked.length > 0 ? stocked : prices;
+  const groups = new Map<string, { lowest: number; shops: number }>();
+  for (const price of source) {
+    const size = price.size?.trim() ?? "";
+    const amount = Number(price.price);
+    if (!size || !Number.isFinite(amount)) continue;
+    const current = groups.get(size);
+    if (!current) groups.set(size, { lowest: amount, shops: 1 });
+    else {
+      current.shops += 1;
+      if (amount < current.lowest) current.lowest = amount;
+    }
+  }
+  return [...groups.entries()]
+    .map(([size, row]) => ({ size, lowest: row.lowest, perMg: perMg(row.lowest, size), shops: row.shops }))
+    .sort((left, right) => (milligrams(left.size) ?? Number.MAX_SAFE_INTEGER) - (milligrams(right.size) ?? Number.MAX_SAFE_INTEGER));
 }
 
 export const productsQuery = () =>
@@ -16,13 +43,14 @@ export const productsQuery = () =>
     queryFn: async () => {
       const { data, error } = await supabase
         .from("products")
-        .select("id, slug, name, category, description, prices(price, in_stock, vendors(website))")
+        .select("id, slug, name, category, description, prices(size, price, in_stock, vendors(website))")
         .order("name");
       if (error) throw error;
       return data.map((p) => {
         const offers = p.prices.filter((price) => !isSampleVendor(price.vendors));
-        const nums = offers.map((x) => Number(x.price));
-        return { ...p, lowest: nums.length ? Math.min(...nums) : null, offers: nums.length };
+        const sizes = sizeSummaries(offers);
+        const best = [...sizes].sort((left, right) => (left.perMg ?? Number.POSITIVE_INFINITY) - (right.perMg ?? Number.POSITIVE_INFINITY))[0];
+        return { ...p, lowest: best?.lowest ?? null, offers: offers.length, sizes };
       });
     },
   });
@@ -120,7 +148,7 @@ export function coaListQuery(scope: { productId: string } | { vendorId: string }
   });
 }
 
-export { money };
+export { milligrams, money, perMg };
 export const goUrl = (priceId: string) => `/api/public/go/${priceId}`;
 
 export function seo(title: string, description: string) {

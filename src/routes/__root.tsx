@@ -84,11 +84,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Compara Peptidos — Research peptide price comparison" },
-      { name: "description", content: "Compare research peptide prices across vetted vendors." },
+      { title: "Compara Peptidos — Compare peptide prices in Colombia" },
+      { name: "description", content: "Compare public peptide prices in Colombian pesos from shops that ship in Colombia." },
       
-      { property: "og:title", content: "Compara Peptidos — Research peptide price comparison" },
-      { property: "og:description", content: "Compare research peptide prices across vetted vendors." },
+      { property: "og:title", content: "Compara Peptidos — Compare peptide prices in Colombia" },
+      { property: "og:description", content: "Compare public peptide prices in Colombian pesos from shops that ship in Colombia." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
           ],

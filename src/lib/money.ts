@@ -9,3 +9,16 @@ export function money(value: number | string): string {
   const body = fraction === 0 ? grouped : `${grouped},${String(fraction).padStart(2, "0")}`;
   return `${negative ? "-" : ""}$${body}`;
 }
+
+export function milligrams(size: string): number | null {
+  const match = /(\d+(?:\.\d+)?)\s*mg\b/i.exec(size);
+  const amount = match?.[1] ? Number(match[1]) : Number.NaN;
+  return Number.isFinite(amount) && amount > 0 ? amount : null;
+}
+
+export function perMg(price: number | string, size: string): number | null {
+  const amount = Number(price);
+  const mg = milligrams(size);
+  if (!Number.isFinite(amount) || mg == null) return null;
+  return amount / mg;
+}

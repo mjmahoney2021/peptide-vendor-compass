@@ -1,11 +1,13 @@
 import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { useState } from "react";
 import { Star } from "lucide-react";
 import { AlertSignup } from "@/components/alert-signup";
 import { CoaList } from "@/components/coa-list";
 import { RelatedGuides } from "@/components/guide-article";
 import { PriceHistoryChart } from "@/components/price-history-chart";
-import { coaListQuery, goUrl, money, productPriceHistoryQuery, productQuery, seo } from "@/lib/catalog";
+import { formatPurity } from "@/lib/coa";
+import { coaListQuery, goUrl, milligrams, money, perMg, productPriceHistoryQuery, productQuery, seo } from "@/lib/catalog";
 import { guidesQuery } from "@/lib/seo-guides-read";
 
 export const Route = createFileRoute("/products/$slug")({
@@ -40,10 +42,26 @@ export const Route = createFileRoute("/products/$slug")({
   errorComponent: ({ error }: ErrorComponentProps) => <p className="mx-auto max-w-6xl px-4 py-20">Couldn't load this product: {error instanceof Error ? error.message : "Unknown error"}</p>,
 });
 
+function defaultSize(prices: { size: string; in_stock: boolean }[]): string {
+  const counts = new Map<string, number>();
+  for (const price of prices) {
+    if (!price.in_stock) continue;
+    counts.set(price.size, (counts.get(price.size) ?? 0) + 1);
+  }
+  const sizes = [...(counts.size > 0 ? counts.keys() : new Set(prices.map((price) => price.size)))];
+  return sizes.sort((left, right) => (counts.get(right) ?? 0) - (counts.get(left) ?? 0) || (milligrams(left) ?? 0) - (milligrams(right) ?? 0))[0] ?? "";
+}
+
 function Product() {
   const { slug } = Route.useParams();
   const { data } = useSuspenseQuery(productQuery(slug));
-  const best = data.prices[0];
+  const certificates = useQuery(coaListQuery({ productId: data.id }));
+  const sizes = [...new Set(data.prices.map((price) => price.size))].sort((left, right) => (milligrams(left) ?? Number.MAX_SAFE_INTEGER) - (milligrams(right) ?? Number.MAX_SAFE_INTEGER));
+  const [chosen, setChosen] = useState("");
+  const active = sizes.includes(chosen) ? chosen : defaultSize(data.prices);
+  const rows = data.prices.filter((price) => price.size === active).sort((left, right) => Number(right.in_stock) - Number(left.in_stock) || Number(left.price) - Number(right.price));
+  const best = rows.find((price) => price.in_stock) ?? rows[0];
+  const purityFor = (vendorSlug: string | undefined) => certificates.data?.find((coa) => coa.vendorSlug === vendorSlug);
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <Link to="/products" search={{ q: "" }} className="text-sm text-muted-foreground hover:text-foreground">← All products</Link>
@@ -58,31 +76,41 @@ function Product() {
           <div className="rounded-2xl border bg-card p-5 shadow-soft">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">Best price</p>
             <p className="mt-1 text-3xl font-bold">{money(best.price)}</p>
-            <p className="text-sm text-muted-foreground">{best.size} at {best.vendors?.name}</p>
+            <p className="text-sm text-muted-foreground">{best.size} at {best.vendors?.name}{perMg(best.price, best.size) == null ? "" : ` · ${money(perMg(best.price, best.size) ?? 0)}/mg`}</p>
             <a href={goUrl(best.id)} rel="sponsored nofollow noopener" target="_blank" className="mt-4 block rounded-xl bg-primary py-2.5 text-center text-sm font-semibold text-primary-foreground hover:bg-primary/90">Go to deal</a>
           </div>
         )}
       </div>
-      <h2 className="mt-12 font-display text-2xl font-bold">Compare prices</h2>
+      <h2 className="mt-12 font-display text-2xl font-bold">Compare {active || "prices"}</h2>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {sizes.map((size) => (
+          <button key={size} type="button" onClick={() => setChosen(size)} className={`rounded-full border px-3 py-1.5 text-sm font-medium ${size === active ? "border-primary bg-primary text-primary-foreground" : "hover:border-primary"}`}>{size}</button>
+        ))}
+      </div>
       <div className="mt-4 overflow-x-auto rounded-2xl border bg-card">
-        <table className="w-full min-w-[640px] text-sm">
+        <table className="w-full min-w-[760px] text-sm">
           <thead className="bg-secondary text-left text-muted-foreground">
-            <tr><th className="p-4">Vendor</th><th className="p-4">Size</th><th className="p-4">Price</th><th className="p-4">Coupon</th><th className="p-4">Stock</th><th className="p-4" /></tr>
+            <tr><th className="p-4">Vendor</th><th className="p-4">Price</th><th className="p-4">Per mg</th><th className="p-4">Coupon</th><th className="p-4">Purity</th><th className="p-4">Stock</th><th className="p-4" /></tr>
           </thead>
           <tbody>
-            {data.prices.map((r, i) => (
-              <tr key={r.id} className="border-t">
-                <td className="p-4">
-                  {r.vendors && <Link to="/vendors/$slug" params={{ slug: r.vendors.slug }} className="font-semibold hover:text-primary">{r.vendors.name}</Link>}
-                  <div className="flex items-center gap-1 text-xs text-muted-foreground"><Star className="h-3 w-3 fill-current text-warning" />{r.vendors?.rating} · {r.vendors?.ships_from}</div>
-                </td>
-                <td className="p-4">{r.size}</td>
-                <td className="p-4 font-bold">{money(r.price)} {i === 0 && <span className="ml-1 rounded bg-success/15 px-1.5 py-0.5 text-xs font-semibold text-success">Lowest</span>}</td>
-                <td className="p-4">{r.vendors?.coupon_code ? <code className="rounded bg-accent px-2 py-0.5 text-xs">{r.vendors.coupon_code}</code> : "—"}</td>
-                <td className="p-4">{r.in_stock ? <span className="text-success">In stock</span> : <span className="text-muted-foreground">Out of stock</span>}</td>
-                <td className="p-4 text-right"><a href={goUrl(r.id)} rel="sponsored nofollow noopener" target="_blank" className="rounded-lg border px-3 py-1.5 font-medium hover:border-primary hover:text-primary">Visit</a></td>
-              </tr>
-            ))}
+            {rows.map((r) => {
+              const certificate = purityFor(r.vendors?.slug);
+              const unit = perMg(r.price, r.size);
+              return (
+                <tr key={r.id} className="border-t">
+                  <td className="p-4">
+                    {r.vendors && <Link to="/vendors/$slug" params={{ slug: r.vendors.slug }} className="font-semibold hover:text-primary">{r.vendors.name}</Link>}
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground"><Star className="h-3 w-3 fill-current text-warning" />{r.vendors?.rating} · {r.vendors?.ships_from}</div>
+                  </td>
+                  <td className="p-4 font-bold">{money(r.price)} {r.id === best?.id && r.in_stock && <span className="ml-1 rounded bg-success/15 px-1.5 py-0.5 text-xs font-semibold text-success">Lowest</span>}</td>
+                  <td className="p-4">{unit == null ? "—" : money(unit)}</td>
+                  <td className="p-4">{r.vendors?.coupon_code ? <code className="rounded bg-accent px-2 py-0.5 text-xs">{r.vendors.coupon_code}</code> : "—"}</td>
+                  <td className="p-4">{certificate ? formatPurity(certificate.purity) : "—"}</td>
+                  <td className="p-4">{r.in_stock ? <span className="text-success">In stock</span> : <span className="text-muted-foreground">Out of stock</span>}</td>
+                  <td className="p-4 text-right"><a href={goUrl(r.id)} rel="sponsored nofollow noopener" target="_blank" className="rounded-lg border px-3 py-1.5 font-medium hover:border-primary hover:text-primary">Visit</a></td>
+                </tr>
+              );
+            })}
           </tbody>
         </table>
       </div>
