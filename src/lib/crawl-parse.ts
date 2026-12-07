@@ -22,7 +22,7 @@ export function parseCatalogText(text: string, pageUrl: string): RawOffer[] {
   const trimmed = text.replace(/\u0000/g, "").trim();
   if (!trimmed) return [];
   const structured = offersFromJson(trimmed, pageUrl);
-  if (structured) return dedupe(structured).slice(0, 40);
+  if (structured) return dedupe(preferPostedPesos(structured)).slice(0, 40);
   const rows = trimmed.split(/\n+/).map(splitLine).filter((row) => row.text.length > 0);
   const offers: RawOffer[] = [];
   for (let index = 0; index < rows.length; index += 1) {
@@ -52,7 +52,7 @@ export function parseCatalogText(text: string, pageUrl: string): RawOffer[] {
       url: href ? resolveHttps(href, pageUrl) : null,
     });
   }
-  return dedupe(offers).slice(0, 40);
+  return dedupe(preferPostedPesos(offers)).slice(0, 40);
 }
 
 export function classifyFetch(input: { status: number | null; text: string; timedOut: boolean; pageUrl: string }): FetchFailure | null {
@@ -133,7 +133,7 @@ function splitLine(line: string): { text: string; href: string | null } {
 }
 
 function chooseName(lines: string[], priceLine: string): string | null {
-  const candidates = lines.filter((line) => line !== priceLine && /[a-z]/i.test(line) && !isStockOnly(line) && !isSizeOnly(line));
+  const candidates = lines.filter((line) => line !== priceLine && /[a-z]/i.test(line) && !isStockOnly(line) && !isSizeOnly(line) && !isPriceOnly(line));
   const closest = candidates[candidates.length - 1];
   if (closest && closest.length >= 3) return closest.slice(0, 160);
   const stripped = priceLine
@@ -155,7 +155,6 @@ function priceOnLine(line: string): { amount: number; currency: string } | null 
     const amount = Number(commaCop[1].replace(/,/g, ""));
     if (amount >= 1000) return { amount, currency: "COP" };
   }
-  if (/\bUSD\b/i.test(line)) return null;
   const dollar = /\$\s*(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)/i.exec(line);
   const usd = /(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)\s*USD\b/i.exec(line);
   const euro = /€\s*(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)/.exec(line) ?? /(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)\s*EUR\b/i.exec(line);
@@ -232,6 +231,16 @@ function numberOrNull(value: unknown): number | null {
     if (Number.isFinite(amount)) return amount;
   }
   return null;
+}
+
+function preferPostedPesos(offers: RawOffer[]): RawOffer[] {
+  const hasPeso = offers.some((offer) => offer.currency === "COP" && (offer.price ?? 0) >= 1000);
+  if (!hasPeso) return offers;
+  return offers.filter((offer) => offer.currency !== "USD");
+}
+
+function isPriceOnly(line: string): boolean {
+  return /^(?:USD\s*)?\$?\s*\d[\d.,]*\s*(?:USD|COP|EUR)?$/i.test(line.trim());
 }
 
 function dedupe(offers: RawOffer[]): RawOffer[] {

@@ -120,7 +120,7 @@ function Product() {
           </tbody>
         </table>
       </div>
-      <p className="mt-3 text-xs text-muted-foreground">Prices may change. We may earn a commission from vendor links.</p>
+      <p className="mt-3 text-xs text-muted-foreground">Prices may change. A shop that lists dollars is shown in pesos at the official daily rate. We may earn a commission from vendor links.</p>
       <AlertSignup target="product" slug={data.slug} name={data.name} />
       <CoaList scope={{ productId: data.id }} />
       {data.prices.length > 0 && (

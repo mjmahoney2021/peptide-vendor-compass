@@ -50,6 +50,11 @@ describe("catalog parsing", () => {
     expect(offers[0]).toMatchObject({ price: 379000, currency: "COP" });
   });
 
+  it("keeps a dollar price when the shop does not post pesos", () => {
+    const offers = parseCatalogText("Tirzepatide 10mg\n$64.00", "https://peptidoscolombia.com");
+    expect(offers[0]).toMatchObject({ price: 64, currency: "USD" });
+  });
+
   it("treats a challenge page with no price as blocked", () => {
     expect(classifyFetch({ status: 200, text: "Just a moment while we verify your browser", timedOut: false, pageUrl: "https://example.com" })).toBe("fetch_blocked");
     expect(classifyFetch({ status: null, text: "", timedOut: true, pageUrl: "https://example.com" })).toBe("fetch_timeout");

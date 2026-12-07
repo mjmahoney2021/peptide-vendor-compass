@@ -2,6 +2,8 @@ import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { planObservations, type TrackedOffer } from "@/lib/crawl-match.ts";
 import { fetchFirecrawlPage, pollPlaywrightRun, startPlaywrightRun } from "@/lib/crawl-fetch.ts";
 import { parseCatalogText } from "@/lib/crawl-parse.ts";
+import { copPerUsd } from "@/lib/fx.server.ts";
+import { toPesoOffers } from "@/lib/fx.ts";
 import {
   dueForEnqueue,
   holdClass,
@@ -323,7 +325,13 @@ async function pollRun(run: RunRow, now: Date): Promise<number> {
 }
 
 async function applyAndFinish(run: RunRow, vendor: VendorRow, now: Date, offers: TrackedOffer[], raws: ReturnType<typeof parseCatalogText>, pagesAttempted: number, pagesOk: number): Promise<number> {
-  const plans = planObservations(raws, offers);
+  const dollars = raws.filter((offer) => offer.currency === "USD" && offer.price != null).length;
+  const rate = dollars > 0 ? await copPerUsd() : null;
+  const priced = toPesoOffers(raws, rate);
+  if (dollars > 0) {
+    await log(run.id, rate == null ? "warn" : "info", "usd_converted", rate == null ? "Dollar prices were left out because the peso rate was unavailable." : `Converted ${dollars} dollar prices at ${rate} pesos per dollar.`, null);
+  }
+  const plans = planObservations(priced, offers);
   let held = 0;
   let updated = 0;
   let applyFailed = false;
