@@ -1,14 +1,48 @@
-# Welcome to your Lovable project
+# Peptide Vendor Compass
+
+Build a modern affiliate price comparison website similar in structure to PeptidePrice.
+
+Requirements:
+
+- Homepage with search
+
+- Product pages
+
+- Vendor pages
+
+- Price comparison tables
+
+- Responsive mobile design
+
+- Admin dashboard
+
+- Blog section
+
+- SEO optimized pages
+
+- Affiliate link tracking
+
+Technology:
+
+- Next.js
+
+- Tailwind CSS
+
+- Supabase
+
+Do not copy any branding or design from competitors.
+
+Create a clean modern design.
 
 This project was built with [Lovable](https://lovable.dev).
 
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/5e7da8fb-c7a0-435b-a614-0b1004c8e44b).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +54,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
