@@ -35,6 +35,11 @@ describe("catalog parsing", () => {
     ]);
   });
 
+  it("reads a Colombian peso price with dot thousands", () => {
+    const offers = parseCatalogText("BPC-157 10mg\n$380.000", "https://pepti2.co/productos");
+    expect(offers[0]).toMatchObject({ name: "BPC-157 10mg", price: 380000, currency: "COP" });
+  });
+
   it("treats a challenge page with no price as blocked", () => {
     expect(classifyFetch({ status: 200, text: "Just a moment while we verify your browser", timedOut: false, pageUrl: "https://example.com" })).toBe("fetch_blocked");
     expect(classifyFetch({ status: null, text: "", timedOut: true, pageUrl: "https://example.com" })).toBe("fetch_timeout");
@@ -56,6 +61,14 @@ describe("offer decisions", () => {
   it("does not write a 10mg price onto the 5mg offer", () => {
     const plans = planObservations([{ name: "BPC-157", sizeLabel: "10mg", sizeMg: 10, packCount: 1, price: 70, currency: "USD", inStock: true, stockSignal: "in_stock", url: offer.affiliateUrl }], [offer]);
     expect(plans[0]).toMatchObject({ action: "hold", holdReason: "unmatched", touchChecked: false });
+  });
+
+  it("updates a peso price and holds euros", () => {
+    const listed = { ...offer, price: 350000 };
+    const cop = planObservations([{ name: "BPC-157", sizeLabel: "5mg", sizeMg: 5, packCount: 1, price: 380000, currency: "COP", inStock: true, stockSignal: "in_stock", url: null }], [listed]);
+    expect(cop[0]).toMatchObject({ action: "update", nextPrice: 380000 });
+    const euro = planObservations([{ name: "BPC-157", sizeLabel: "5mg", sizeMg: 5, packCount: 1, price: 40, currency: "EUR", inStock: true, stockSignal: "in_stock", url: null }], [offer]);
+    expect(euro[0]).toMatchObject({ action: "hold", holdReason: "currency" });
   });
 
   it("holds a second conflicting price for the same offer", () => {

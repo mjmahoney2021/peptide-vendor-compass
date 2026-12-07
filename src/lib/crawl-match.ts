@@ -53,10 +53,11 @@ function planOne(raw: RawOffer, offers: TrackedOffer[], claimed: Set<string>): O
     stockSignal: raw.stockSignal,
     sourceUrl: raw.url,
   };
-  if (raw.currency && raw.currency !== "USD") {
+  if (raw.currency && raw.currency !== "USD" && raw.currency !== "COP") {
     return hold(base, "currency", null, null, 0);
   }
-  if (raw.price != null && !(raw.price > 0 && raw.price < 100000)) {
+  const cap = raw.currency === "COP" ? 100_000_000 : 100_000;
+  if (raw.price != null && !(raw.price > 0 && raw.price < cap)) {
     return hold(base, "unmatched", null, null, 0);
   }
   const match = findMatch(raw, offers);

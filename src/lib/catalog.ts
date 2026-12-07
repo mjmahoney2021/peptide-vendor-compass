@@ -3,6 +3,7 @@ import { notFound } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { listVerifiedCoas } from "@/lib/coa-read";
 import { historyForPrices } from "@/lib/price-history-read";
+import { money } from "@/lib/money";
 import type { HistoryPoint } from "@/lib/price-history";
 
 export const productsQuery = () =>
@@ -113,7 +114,7 @@ export function coaListQuery(scope: { productId: string } | { vendorId: string }
   });
 }
 
-export const money = (n: number | string) => `$${Number(n).toFixed(2)}`;
+export { money };
 export const goUrl = (priceId: string) => `/api/public/go/${priceId}`;
 
 export function seo(title: string, description: string) {

@@ -136,18 +136,18 @@ function Prices() {
           <option value="">Vendor…</option>{opts.v.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
         </select>
         <input placeholder="Size (e.g. 5mg)" aria-label="Size" value={form.size} onChange={(e) => setForm({ ...form, size: e.target.value })} className={field} />
-        <input required type="number" step="0.01" placeholder="Price" aria-label="Price" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className={field} />
+        <input required type="number" step="0.01" placeholder="Price in COP" aria-label="Price in COP" value={form.price} onChange={(e) => setForm({ ...form, price: e.target.value })} className={field} />
         <input required type="url" placeholder="Affiliate URL" aria-label="Affiliate URL" value={form.affiliate_url} onChange={(e) => setForm({ ...form, affiliate_url: e.target.value })} className={field} />
         <button className="w-full rounded-lg bg-primary py-2 text-sm font-semibold text-primary-foreground">Save</button>
       </form>
       <div className="overflow-x-auto rounded-2xl border bg-card">
         <table className="w-full min-w-[560px] text-sm">
-          <thead className="bg-secondary text-left"><tr><th className="p-3">Product</th><th className="p-3">Vendor</th><th className="p-3">Size</th><th className="p-3">Price</th><th className="p-3">Stock</th><th className="p-3" /></tr></thead>
+          <thead className="bg-secondary text-left"><tr><th className="p-3">Product</th><th className="p-3">Vendor</th><th className="p-3">Size</th><th className="p-3">Price in COP</th><th className="p-3">Stock</th><th className="p-3" /></tr></thead>
           <tbody>
             {rows.map((r) => (
               <tr key={r.id} className="border-t">
                 <td className="p-3">{r.products?.name}</td><td className="p-3">{r.vendors?.name}</td><td className="p-3">{r.size}</td>
-                <td className="p-3"><input type="number" step="0.01" defaultValue={r.price} aria-label="Edit price" onBlur={(e) => Number(e.target.value) !== Number(r.price) && void update(r.id, { price: Number(e.target.value) })} className="w-24 rounded border bg-background px-2 py-1" /></td>
+                <td className="p-3"><input type="number" step="0.01" defaultValue={r.price} aria-label="Edit price in COP" onBlur={(e) => Number(e.target.value) !== Number(r.price) && void update(r.id, { price: Number(e.target.value) })} className="w-32 rounded border bg-background px-2 py-1" /></td>
                 <td className="p-3"><input type="checkbox" checked={r.in_stock} aria-label="In stock" onChange={(e) => void update(r.id, { in_stock: e.target.checked })} /></td>
                 <td className="p-3 text-right"><button onClick={() => void del(r.id)} className="text-destructive">Delete</button></td>
               </tr>

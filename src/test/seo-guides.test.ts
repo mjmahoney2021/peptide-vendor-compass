@@ -41,8 +41,8 @@ describe("seo guides", () => {
     expect(best?.paragraphs.join(" ")).toContain("Alpha Labs");
     expect(best?.paragraphs.join(" ")).toContain("90");
     expect(cheapest?.title).toBe("Cheapest BPC-157");
-    expect(cheapest?.paragraphs.join(" ")).toContain("$30.00");
-    expect(cheapest?.paragraphs.join(" ")).toContain("$10.00");
+    expect(cheapest?.paragraphs.join(" ")).toContain("$30");
+    expect(cheapest?.paragraphs.join(" ")).toContain("$10");
     expect(best?.description).not.toBe(cheapest?.description);
     expect(page("/guides/best/semaglutide")).toBeUndefined();
     expect(page("/guides/cheapest/semaglutide")).toBeUndefined();

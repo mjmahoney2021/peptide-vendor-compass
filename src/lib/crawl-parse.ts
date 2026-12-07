@@ -137,15 +137,19 @@ function chooseName(lines: string[], priceLine: string): string | null {
   const closest = candidates[candidates.length - 1];
   if (closest && closest.length >= 3) return closest.slice(0, 160);
   const stripped = priceLine
-    .replace(/(?:USD\s*)?\$\s*\d[\d,]*(?:\.\d{2})?/gi, "")
-    .replace(/\d[\d,]*(?:\.\d{2})?\s*USD\b/gi, "")
-    .replace(/€\s*\d[\d,]*(?:\.\d{2})?/gi, "")
+    .replace(/(?:USD\s*)?\$\s*\d[\d.,]*/gi, "")
+    .replace(/\d[\d.,]*\s*(?:USD|COP)\b/gi, "")
+    .replace(/€\s*\d[\d.,]*/gi, "")
     .trim();
   if (stripped.length >= 3 && /[a-z]/i.test(stripped)) return stripped.slice(0, 160);
   return null;
 }
 
 function priceOnLine(line: string): { amount: number; currency: string } | null {
+  const copWord = /(\d{1,3}(?:\.\d{3})+(?:,\d{2})?|\d{4,8})\s*COP\b/i.exec(line);
+  if (copWord?.[1]) return { amount: parseCop(copWord[1]), currency: "COP" };
+  const copDollar = /\$\s*(\d{1,3}(?:\.\d{3})+(?:,\d{2})?)/.exec(line);
+  if (copDollar?.[1]) return { amount: parseCop(copDollar[1]), currency: "COP" };
   const dollar = /(?:USD\s*)?\$\s*(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)/i.exec(line);
   const usd = /(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)\s*USD\b/i.exec(line);
   const euro = /€\s*(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)/.exec(line) ?? /(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)\s*EUR\b/i.exec(line);
@@ -153,6 +157,13 @@ function priceOnLine(line: string): { amount: number; currency: string } | null 
   if (token) return { amount: Number(token.replace(/,/g, "")), currency: "USD" };
   if (euro?.[1]) return { amount: Number(euro[1].replace(/,/g, "")), currency: "EUR" };
   return null;
+}
+
+function parseCop(token: string): number {
+  const [whole, fraction] = token.split(",");
+  const amount = Number((whole ?? "").replace(/\./g, ""));
+  if (!fraction) return amount;
+  return amount + Number(fraction.padEnd(2, "0").slice(0, 2)) / 100;
 }
 
 function stockOf(text: string): { inStock: boolean | null; signal: StockSignal } {

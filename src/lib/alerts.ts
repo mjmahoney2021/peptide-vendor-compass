@@ -215,7 +215,12 @@ function clean(value: string): string {
 }
 
 function money(value: number): string {
-  return `$${(Math.round(value * 100) / 100).toFixed(2)}`;
+  const cents = Math.round(Math.abs(value) * 100);
+  const whole = Math.floor(cents / 100);
+  const fraction = cents % 100;
+  const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const body = fraction === 0 ? grouped : `${grouped},${String(fraction).padStart(2, "0")}`;
+  return `${value < 0 ? "-" : ""}$${body}`;
 }
 
 function cents(value: number): number {

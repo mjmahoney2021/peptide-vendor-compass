@@ -478,7 +478,17 @@ function joinNames(names: string[]): string {
 }
 
 function money(value: number): string {
-  return `$${roundCents(value).toFixed(2)}`;
+  return formatCop(roundCents(value));
+}
+
+function formatCop(value: number): string {
+  const negative = value < 0;
+  const cents = Math.round(Math.abs(value) * 100);
+  const whole = Math.floor(cents / 100);
+  const fraction = cents % 100;
+  const grouped = String(whole).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  const body = fraction === 0 ? grouped : `${grouped},${String(fraction).padStart(2, "0")}`;
+  return `${negative ? "-" : ""}$${body}`;
 }
 
 function roundCents(value: number): number {
