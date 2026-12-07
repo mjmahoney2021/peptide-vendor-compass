@@ -31,5 +31,5 @@ use the editor.
 
 ## Project rules
 - Public catalog reads use the browser Supabase client via queryOptions in src/lib/catalog.ts; RLS allows anon reads. Why: simple SSR-friendly public data.
-- Outbound vendor links always go through /api/public/go/$priceId, which logs a click then 302s. Why: affiliate tracking.
+- Outbound vendor links always go through /api/public/go/$priceId, which logs a click (server-side admin client; visitors cannot insert clicks directly) then 302s. Why: affiliate tracking.
 - Admin access = admin row in user_roles; first signed-up account becomes admin via trigger. Why: bootstrap without hardcoded credentials.
