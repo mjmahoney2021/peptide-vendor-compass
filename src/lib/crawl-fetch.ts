@@ -16,18 +16,24 @@ const PAGE_FUNCTION = `async function pageFunction(context) {
   return { url: request.url, text: String(text).slice(0, 40000) };
 }`;
 
-export async function fetchFirecrawlPage(url: string, apiKey: string | undefined, fetchImpl: typeof fetch, timeoutMs = 8000): Promise<PageResult> {
+export async function fetchFirecrawlPage(url: string, apiKey: string | undefined, fetchImpl: typeof fetch, timeoutMs = 20_000): Promise<PageResult> {
   if (!apiKey) {
     return { ok: false, url, errorClass: "config_missing", detail: "FIRECRAWL_API_KEY is not set.", status: null, text: "" };
   }
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const timer = setTimeout(() => controller.abort(), timeoutMs + 5_000);
   try {
     const response = await fetchImpl(FIRECRAWL_URL, {
       method: "POST",
       signal: controller.signal,
       headers: { Authorization: `Bearer ${apiKey}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ url, formats: ["markdown"], timeout: timeoutMs, onlyMainContent: true }),
+      body: JSON.stringify({
+        url,
+        formats: ["markdown"],
+        timeout: timeoutMs,
+        onlyMainContent: true,
+        location: { country: "CO", languages: ["es"] },
+      }),
     });
     const body = await response.json().catch(() => null) as { data?: { markdown?: unknown; metadata?: { statusCode?: unknown } }; error?: unknown } | null;
     if (response.status === 401 || response.status === 402) {

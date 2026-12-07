@@ -35,7 +35,7 @@ export function parseCatalogText(text: string, pageUrl: string): RawOffer[] {
     const previous = rows[index - 1]?.text ?? "";
     const near = rows.slice(Math.max(0, index - 2), index + 1).map((item) => item.text);
     const blob = near.join(" ");
-    const size = closestSize(near);
+    const size = closestSize(near) ?? sizeBeforeNextPrice(rows, index);
     const stock = stockOf([previous, row.text, following].join(" "));
     const name = chooseName(window.map((item) => item.text), row.text);
     if (!name) continue;
@@ -150,7 +150,13 @@ function priceOnLine(line: string): { amount: number; currency: string } | null 
   if (copWord?.[1]) return { amount: parseCop(copWord[1]), currency: "COP" };
   const copDollar = /\$\s*(\d{1,3}(?:\.\d{3})+(?:,\d{2})?)/.exec(line);
   if (copDollar?.[1]) return { amount: parseCop(copDollar[1]), currency: "COP" };
-  const dollar = /(?:USD\s*)?\$\s*(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)/i.exec(line);
+  const commaCop = /\$\s*(\d{1,3}(?:,\d{3})+)(?:\.\d{2})?/.exec(line);
+  if (commaCop?.[1]) {
+    const amount = Number(commaCop[1].replace(/,/g, ""));
+    if (amount >= 1000) return { amount, currency: "COP" };
+  }
+  if (/\bUSD\b/i.test(line)) return null;
+  const dollar = /\$\s*(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)/i.exec(line);
   const usd = /(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)\s*USD\b/i.exec(line);
   const euro = /€\s*(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)/.exec(line) ?? /(\d{1,5}(?:,\d{3})*(?:\.\d{2})?)\s*EUR\b/i.exec(line);
   const token = dollar?.[1] ?? usd?.[1];
@@ -170,6 +176,17 @@ function stockOf(text: string): { inStock: boolean | null; signal: StockSignal }
   if (OUT_OF_STOCK.test(text)) return { inStock: false, signal: "out_of_stock" };
   if (IN_STOCK.test(text)) return { inStock: true, signal: "in_stock" };
   return { inStock: null, signal: "unknown" };
+}
+
+function sizeBeforeNextPrice(rows: { text: string }[], index: number): { label: string; mg: number } | null {
+  const end = Math.min(rows.length, index + 8);
+  for (let cursor = index + 1; cursor < end; cursor += 1) {
+    const text = rows[cursor]?.text ?? "";
+    if (/\$\s*\d/.test(text)) return null;
+    const size = parseSize(text);
+    if (size) return size;
+  }
+  return null;
 }
 
 function closestSize(lines: string[]): { label: string; mg: number } | null {

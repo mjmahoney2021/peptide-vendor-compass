@@ -40,6 +40,16 @@ describe("catalog parsing", () => {
     expect(offers[0]).toMatchObject({ name: "BPC-157 10mg", price: 380000, currency: "COP" });
   });
 
+  it("keeps the peso price and ignores the approximate dollar line", () => {
+    const offers = parseCatalogText("Semaglutida\n$105 USD\n$\u00a0370.000\n10 mg", "https://pepti2.co/productos");
+    expect(offers).toEqual([expect.objectContaining({ name: "Semaglutida", price: 370000, currency: "COP", sizeMg: 10 })]);
+  });
+
+  it("reads comma thousands as pesos", () => {
+    const offers = parseCatalogText("Retatrutide 10mg\n$379,000.00", "https://lorphionlabs.com");
+    expect(offers[0]).toMatchObject({ price: 379000, currency: "COP" });
+  });
+
   it("treats a challenge page with no price as blocked", () => {
     expect(classifyFetch({ status: 200, text: "Just a moment while we verify your browser", timedOut: false, pageUrl: "https://example.com" })).toBe("fetch_blocked");
     expect(classifyFetch({ status: null, text: "", timedOut: true, pageUrl: "https://example.com" })).toBe("fetch_timeout");
@@ -123,7 +133,11 @@ describe("extractor clients", () => {
     if (!missing.ok) expect(missing.errorClass).toBe("config_missing");
     expect(called).toBe(false);
 
-    const ok = await fetchFirecrawlPage("https://example.com/northpeak", "fc-test", async () => new Response(JSON.stringify({ data: { markdown: page, metadata: { statusCode: 200 } } }), { status: 200 }));
+    const ok = await fetchFirecrawlPage("https://example.com/northpeak", "fc-test", async (_url, init) => {
+      const body = JSON.parse(String(init?.body));
+      expect(body.location).toEqual({ country: "CO", languages: ["es"] });
+      return new Response(JSON.stringify({ data: { markdown: page, metadata: { statusCode: 200 } } }), { status: 200 });
+    });
     expect(ok.ok).toBe(true);
     if (ok.ok) expect(parseCatalogText(ok.text, ok.url)[0]?.name).toBe("BPC-157");
 
