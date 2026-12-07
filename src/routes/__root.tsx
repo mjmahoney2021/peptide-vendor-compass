@@ -12,6 +12,7 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { AgeGate } from "../components/age-gate";
 import { Header, Footer } from "../components/site-chrome";
 import { Toaster } from "../components/ui/sonner";
 
@@ -127,9 +128,11 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Header />
-      <main className="min-h-[60vh]"><Outlet /></main>
-      <Footer />
+      <AgeGate>
+        <Header />
+        <main className="min-h-[60vh]"><Outlet /></main>
+        <Footer />
+      </AgeGate>
       <Toaster />
     </QueryClientProvider>
   );

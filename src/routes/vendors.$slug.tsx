@@ -1,9 +1,35 @@
 import { createFileRoute, Link, type ErrorComponentProps } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
-import { goUrl, money, seo, vendorQuery } from "@/lib/catalog";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
+import { VendorRankingList, VendorScoreSummary } from "@/components/vendor-rankings";
+import { AlertSignup } from "@/components/alert-signup";
+import { RelatedGuides } from "@/components/guide-article";
+import { CoaList } from "@/components/coa-list";
+import { coaListQuery, goUrl, money, seo, vendorQuery } from "@/lib/catalog";
+import { vendorScoresQuery } from "@/lib/vendor-score-read";
+import { guidesQuery } from "@/lib/seo-guides-read";
+import { isFeatured, SPONSORED_DISCLOSURE } from "@/lib/featured";
+import { SponsoredLabel } from "@/components/vendor-spotlight";
 
 export const Route = createFileRoute("/vendors/$slug")({
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(vendorQuery(params.slug)),
+  loader: async ({ context, params }) => {
+    const vendor = await context.queryClient.ensureQueryData(vendorQuery(params.slug));
+    try {
+      await context.queryClient.prefetchQuery(coaListQuery({ vendorId: vendor.id }));
+    } catch {
+      // The certificate section reports a missing table on its own.
+    }
+    try {
+      await context.queryClient.prefetchQuery(vendorScoresQuery());
+    } catch {
+      // Rankings render after the vendor details if the score query fails.
+    }
+    try {
+      await context.queryClient.prefetchQuery(guidesQuery());
+    } catch {
+      // Guide links stay hidden when the guide query fails.
+    }
+    return vendor;
+  },
   head: ({ loaderData }) => ({
     meta: loaderData ? seo(`${loaderData.name} review & prices`, loaderData.description) : [{ title: "Vendor | Compara Peptidos" }, { name: "robots", content: "noindex" }],
   }),
@@ -15,16 +41,29 @@ export const Route = createFileRoute("/vendors/$slug")({
 function Vendor() {
   const { slug } = Route.useParams();
   const { data: v } = useSuspenseQuery(vendorQuery(slug));
+  const scores = useQuery(vendorScoresQuery());
+  const card = scores.data?.find((item) => item.vendorId === v.id) ?? null;
   return (
     <div className="mx-auto max-w-6xl px-4 py-12">
       <Link to="/vendors" className="text-sm text-muted-foreground hover:text-foreground">← All vendors</Link>
       <h1 className="mt-4 font-display text-4xl font-bold">{v.name}</h1>
+      {isFeatured(v) && (
+        <p className="mt-3 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+          <SponsoredLabel />
+          {SPONSORED_DISCLOSURE}
+        </p>
+      )}
       <p className="mt-3 max-w-2xl text-muted-foreground">{v.description}</p>
       <div className="mt-4 flex flex-wrap gap-3 text-sm">
         <span className="rounded-full border px-3 py-1">★ {v.rating}</span>
         <span className="rounded-full border px-3 py-1">Ships from {v.ships_from}</span>
         {v.coupon_code && <span className="rounded-full bg-accent px-3 py-1 text-accent-foreground">Coupon: {v.coupon_code}</span>}
       </div>
+      {card && <VendorScoreSummary card={card} />}
+      {scores.isError && <p className="mt-8 text-sm text-muted-foreground">Scores are unavailable right now.</p>}
+      {scores.data && <VendorRankingList cards={scores.data} currentId={v.id} />}
+      <RelatedGuides vendorSlug={v.slug} />
+      <AlertSignup target="vendor" slug={v.slug} name={v.name} />
       <h2 className="mt-10 font-display text-2xl font-bold">Products</h2>
       <div className="mt-4 divide-y rounded-2xl border bg-card">
         {v.prices.map((r) => (
@@ -40,6 +79,7 @@ function Vendor() {
           </div>
         ))}
       </div>
+      <CoaList scope={{ vendorId: v.id }} />
     </div>
   );
 }

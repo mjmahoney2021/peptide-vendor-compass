@@ -18,6 +18,7 @@ export function Header() {
         <nav className="flex items-center gap-4 sm:gap-6">
           <Link to="/products" search={{ q: "" }} className={nav}>Products</Link>
           <Link to="/vendors" className={nav}>Vendors</Link>
+          <Link to="/guides" className={nav}>Guides</Link>
           <Link to="/blog" className={nav}>Blog</Link>
         </nav>
       </div>
@@ -33,10 +34,14 @@ export function Footer() {
           <Logo />
           <p className="mt-3 max-w-sm">Independent price comparison for research peptides. Products are for laboratory research use only.</p>
         </div>
-        <div className="sm:text-right">
+        <nav className="flex flex-col gap-2 sm:items-end sm:text-right">
           <p>We may earn a commission when you buy through links on this site.</p>
-          <Link to="/admin" className="mt-2 inline-block hover:text-foreground">Admin</Link>
-        </div>
+          <Link to="/terms" className="hover:text-foreground">Terms</Link>
+          <Link to="/privacy-policy" className="hover:text-foreground">Privacy</Link>
+          <Link to="/research-disclaimer" className="hover:text-foreground">Research disclaimer</Link>
+          <Link to="/affiliate-disclosure" className="hover:text-foreground">Affiliate disclosure</Link>
+          <Link to="/admin" className="hover:text-foreground">Admin</Link>
+        </nav>
       </div>
     </footer>
   );

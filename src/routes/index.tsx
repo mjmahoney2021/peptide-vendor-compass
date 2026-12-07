@@ -1,18 +1,25 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Search, ShieldCheck, TrendingDown, Truck } from "lucide-react";
 import { productsQuery, seo } from "@/lib/catalog";
+import { featuredVendorsQuery } from "@/lib/featured-read";
 import { ProductCard } from "@/components/product-card";
+import { VendorSpotlight } from "@/components/vendor-spotlight";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: seo("Compare research peptide prices", "Compare prices on research peptides across trusted vendors and find the best deal in seconds.") }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(productsQuery()),
+  loader: ({ context }) => {
+    const products = context.queryClient.ensureQueryData(productsQuery());
+    void context.queryClient.prefetchQuery(featuredVendorsQuery()).catch(() => undefined);
+    return products;
+  },
   component: Index,
 });
 
 function Index() {
   const { data } = useSuspenseQuery(productsQuery());
+  const featured = useQuery(featuredVendorsQuery());
   const [q, setQ] = useState("");
   const navigate = useNavigate();
   return (
@@ -44,6 +51,7 @@ function Index() {
           );
         })}
       </section>
+      <VendorSpotlight vendors={featured.data ?? []} />
       <section className="mx-auto max-w-6xl px-4">
         <div className="flex items-end justify-between">
           <h2 className="font-display text-2xl font-bold">Popular peptides</h2>

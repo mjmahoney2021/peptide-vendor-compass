@@ -15,6 +15,62 @@
       "when": 1796609454044,
       "tag": "0001_clicks_server_only",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796611200000,
+      "tag": "0002_production_schema",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796612100000,
+      "tag": "0003_coa_management",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796613000000,
+      "tag": "0004_coa_extraction_confidence",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796613900000,
+      "tag": "0005_price_monitoring",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796614800000,
+      "tag": "0006_coa_discovery",
+      "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796615700000,
+      "tag": "0007_featured_vendors",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796616600000,
+      "tag": "0008_email_alerts",
+      "breakpoints": true
+    },
+    {
+      "idx": 9,
+      "version": "7",
+      "when": 1796617500000,
+      "tag": "0009_launch_lockdown",
+      "breakpoints": true
     }
   ]
 }

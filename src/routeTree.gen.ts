@@ -12,6 +12,10 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as TermsRouteImport } from './routes/terms'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as ResearchDisclaimerRouteImport } from './routes/research-disclaimer'
+import { Route as AffiliateDisclosureRouteImport } from './routes/affiliate-disclosure'
 import { Route as BlogIndexRouteImport } from './routes/blog.index'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
 import { Route as ProductsIndexRouteImport } from './routes/products.index'
@@ -19,6 +23,23 @@ import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
 import { Route as VendorsIndexRouteImport } from './routes/vendors.index'
 import { Route as VendorsSlugRouteImport } from './routes/vendors.$slug'
 import { Route as ApiPublicGoPriceIdRouteImport } from './routes/api/public/go.$priceId'
+import { Route as ApiPublicPricesPriceIdHistoryRouteImport } from './routes/api/public/prices.$priceId.history'
+import { Route as ApiPublicProductsSlugHistoryRouteImport } from './routes/api/public/products.$slug.history'
+import { Route as ApiPublicCoaCoaIdRouteImport } from './routes/api/public/coa.$coaId'
+import { Route as ApiPublicAlertsRouteImport } from './routes/api/public/alerts'
+import { Route as ApiPublicAlertsConfirmRouteImport } from './routes/api/public/alerts.confirm'
+import { Route as ApiPublicAlertsUnsubscribeRouteImport } from './routes/api/public/alerts.unsubscribe'
+import { Route as ApiCronCrawlRouteImport } from './routes/api/cron/crawl'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiAdminCrawlRouteImport } from './routes/api/admin/crawl'
+import { Route as ApiAdminCoaDiscoveryRouteImport } from './routes/api/admin/coa-discovery'
+import { Route as SitemapXmlRouteImport } from './routes/sitemap[.]xml'
+import { Route as RobotsTxtRouteImport } from './routes/robots[.]txt'
+import { Route as GuidesIndexRouteImport } from './routes/guides.index'
+import { Route as GuidesBestSlugRouteImport } from './routes/guides.best.$slug'
+import { Route as GuidesCheapestSlugRouteImport } from './routes/guides.cheapest.$slug'
+import { Route as GuidesReviewSlugRouteImport } from './routes/guides.review.$slug'
+import { Route as GuidesCompareLeftRightRouteImport } from './routes/guides.compare.$left.$right'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -33,6 +54,26 @@ const AdminRoute = AdminRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ResearchDisclaimerRoute = ResearchDisclaimerRouteImport.update({
+  id: '/research-disclaimer',
+  path: '/research-disclaimer',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AffiliateDisclosureRoute = AffiliateDisclosureRouteImport.update({
+  id: '/affiliate-disclosure',
+  path: '/affiliate-disclosure',
   getParentRoute: () => rootRouteImport,
 } as any)
 const BlogIndexRoute = BlogIndexRouteImport.update({
@@ -70,11 +111,100 @@ const ApiPublicGoPriceIdRoute = ApiPublicGoPriceIdRouteImport.update({
   path: '/api/public/go/$priceId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicPricesPriceIdHistoryRoute = ApiPublicPricesPriceIdHistoryRouteImport.update({
+  id: '/api/public/prices/$priceId/history',
+  path: '/api/public/prices/$priceId/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicProductsSlugHistoryRoute = ApiPublicProductsSlugHistoryRouteImport.update({
+  id: '/api/public/products/$slug/history',
+  path: '/api/public/products/$slug/history',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicCoaCoaIdRoute = ApiPublicCoaCoaIdRouteImport.update({
+  id: '/api/public/coa/$coaId',
+  path: '/api/public/coa/$coaId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAlertsRoute = ApiPublicAlertsRouteImport.update({
+  id: '/api/public/alerts',
+  path: '/api/public/alerts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAlertsConfirmRoute = ApiPublicAlertsConfirmRouteImport.update({
+  id: '/api/public/alerts/confirm',
+  path: '/api/public/alerts/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicAlertsUnsubscribeRoute = ApiPublicAlertsUnsubscribeRouteImport.update({
+  id: '/api/public/alerts/unsubscribe',
+  path: '/api/public/alerts/unsubscribe',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiCronCrawlRoute = ApiCronCrawlRouteImport.update({
+  id: '/api/cron/crawl',
+  path: '/api/cron/crawl',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminCrawlRoute = ApiAdminCrawlRouteImport.update({
+  id: '/api/admin/crawl',
+  path: '/api/admin/crawl',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAdminCoaDiscoveryRoute = ApiAdminCoaDiscoveryRouteImport.update({
+  id: '/api/admin/coa-discovery',
+  path: '/api/admin/coa-discovery',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SitemapXmlRoute = SitemapXmlRouteImport.update({
+  id: '/sitemap.xml',
+  path: '/sitemap.xml',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RobotsTxtRoute = RobotsTxtRouteImport.update({
+  id: '/robots.txt',
+  path: '/robots.txt',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesIndexRoute = GuidesIndexRouteImport.update({
+  id: '/guides/',
+  path: '/guides/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesBestSlugRoute = GuidesBestSlugRouteImport.update({
+  id: '/guides/best/$slug',
+  path: '/guides/best/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesCheapestSlugRoute = GuidesCheapestSlugRouteImport.update({
+  id: '/guides/cheapest/$slug',
+  path: '/guides/cheapest/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesReviewSlugRoute = GuidesReviewSlugRouteImport.update({
+  id: '/guides/review/$slug',
+  path: '/guides/review/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const GuidesCompareLeftRightRoute = GuidesCompareLeftRightRouteImport.update({
+  id: '/guides/compare/$left/$right',
+  path: '/guides/compare/$left/$right',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
+  '/terms': typeof TermsRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/research-disclaimer': typeof ResearchDisclaimerRoute
+  '/affiliate-disclosure': typeof AffiliateDisclosureRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/vendors/$slug': typeof VendorsSlugRoute
@@ -82,11 +212,32 @@ export interface FileRoutesByFullPath {
   '/products/': typeof ProductsIndexRoute
   '/vendors/': typeof VendorsIndexRoute
   '/api/public/go/$priceId': typeof ApiPublicGoPriceIdRoute
+  '/api/public/prices/$priceId/history': typeof ApiPublicPricesPriceIdHistoryRoute
+  '/api/public/products/$slug/history': typeof ApiPublicProductsSlugHistoryRoute
+  '/api/public/coa/$coaId': typeof ApiPublicCoaCoaIdRoute
+  '/api/public/alerts': typeof ApiPublicAlertsRoute
+  '/api/public/alerts/confirm': typeof ApiPublicAlertsConfirmRoute
+  '/api/public/alerts/unsubscribe': typeof ApiPublicAlertsUnsubscribeRoute
+  '/api/cron/crawl': typeof ApiCronCrawlRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/admin/crawl': typeof ApiAdminCrawlRoute
+  '/api/admin/coa-discovery': typeof ApiAdminCoaDiscoveryRoute
+  '/sitemap.xml': typeof SitemapXmlRoute
+  '/robots.txt': typeof RobotsTxtRoute
+  '/guides/': typeof GuidesIndexRoute
+  '/guides/best/$slug': typeof GuidesBestSlugRoute
+  '/guides/cheapest/$slug': typeof GuidesCheapestSlugRoute
+  '/guides/review/$slug': typeof GuidesReviewSlugRoute
+  '/guides/compare/$left/$right': typeof GuidesCompareLeftRightRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
+  '/terms': typeof TermsRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/research-disclaimer': typeof ResearchDisclaimerRoute
+  '/affiliate-disclosure': typeof AffiliateDisclosureRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/vendors/$slug': typeof VendorsSlugRoute
@@ -94,12 +245,33 @@ export interface FileRoutesByTo {
   '/products': typeof ProductsIndexRoute
   '/vendors': typeof VendorsIndexRoute
   '/api/public/go/$priceId': typeof ApiPublicGoPriceIdRoute
+  '/api/public/prices/$priceId/history': typeof ApiPublicPricesPriceIdHistoryRoute
+  '/api/public/products/$slug/history': typeof ApiPublicProductsSlugHistoryRoute
+  '/api/public/coa/$coaId': typeof ApiPublicCoaCoaIdRoute
+  '/api/public/alerts': typeof ApiPublicAlertsRoute
+  '/api/public/alerts/confirm': typeof ApiPublicAlertsConfirmRoute
+  '/api/public/alerts/unsubscribe': typeof ApiPublicAlertsUnsubscribeRoute
+  '/api/cron/crawl': typeof ApiCronCrawlRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/admin/crawl': typeof ApiAdminCrawlRoute
+  '/api/admin/coa-discovery': typeof ApiAdminCoaDiscoveryRoute
+  '/sitemap.xml': typeof SitemapXmlRoute
+  '/robots.txt': typeof RobotsTxtRoute
+  '/guides': typeof GuidesIndexRoute
+  '/guides/best/$slug': typeof GuidesBestSlugRoute
+  '/guides/cheapest/$slug': typeof GuidesCheapestSlugRoute
+  '/guides/review/$slug': typeof GuidesReviewSlugRoute
+  '/guides/compare/$left/$right': typeof GuidesCompareLeftRightRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/login': typeof LoginRoute
+  '/terms': typeof TermsRoute
+  '/privacy-policy': typeof PrivacyPolicyRoute
+  '/research-disclaimer': typeof ResearchDisclaimerRoute
+  '/affiliate-disclosure': typeof AffiliateDisclosureRoute
   '/blog/$slug': typeof BlogSlugRoute
   '/products/$slug': typeof ProductsSlugRoute
   '/vendors/$slug': typeof VendorsSlugRoute
@@ -107,6 +279,23 @@ export interface FileRoutesById {
   '/products/': typeof ProductsIndexRoute
   '/vendors/': typeof VendorsIndexRoute
   '/api/public/go/$priceId': typeof ApiPublicGoPriceIdRoute
+  '/api/public/prices/$priceId/history': typeof ApiPublicPricesPriceIdHistoryRoute
+  '/api/public/products/$slug/history': typeof ApiPublicProductsSlugHistoryRoute
+  '/api/public/coa/$coaId': typeof ApiPublicCoaCoaIdRoute
+  '/api/public/alerts': typeof ApiPublicAlertsRoute
+  '/api/public/alerts/confirm': typeof ApiPublicAlertsConfirmRoute
+  '/api/public/alerts/unsubscribe': typeof ApiPublicAlertsUnsubscribeRoute
+  '/api/cron/crawl': typeof ApiCronCrawlRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/admin/crawl': typeof ApiAdminCrawlRoute
+  '/api/admin/coa-discovery': typeof ApiAdminCoaDiscoveryRoute
+  '/sitemap.xml': typeof SitemapXmlRoute
+  '/robots.txt': typeof RobotsTxtRoute
+  '/guides/': typeof GuidesIndexRoute
+  '/guides/best/$slug': typeof GuidesBestSlugRoute
+  '/guides/cheapest/$slug': typeof GuidesCheapestSlugRoute
+  '/guides/review/$slug': typeof GuidesReviewSlugRoute
+  '/guides/compare/$left/$right': typeof GuidesCompareLeftRightRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -114,6 +303,10 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/login'
+    | '/terms'
+    | '/privacy-policy'
+    | '/research-disclaimer'
+    | '/affiliate-disclosure'
     | '/blog/$slug'
     | '/products/$slug'
     | '/vendors/$slug'
@@ -121,11 +314,32 @@ export interface FileRouteTypes {
     | '/products/'
     | '/vendors/'
     | '/api/public/go/$priceId'
+    | '/api/public/prices/$priceId/history'
+    | '/api/public/products/$slug/history'
+    | '/api/public/coa/$coaId'
+    | '/api/public/alerts'
+    | '/api/public/alerts/confirm'
+    | '/api/public/alerts/unsubscribe'
+    | '/api/cron/crawl'
+    | '/api/health'
+    | '/api/admin/crawl'
+    | '/api/admin/coa-discovery'
+    | '/sitemap.xml'
+    | '/robots.txt'
+    | '/guides/'
+    | '/guides/best/$slug'
+    | '/guides/cheapest/$slug'
+    | '/guides/review/$slug'
+    | '/guides/compare/$left/$right'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/admin'
     | '/login'
+    | '/terms'
+    | '/privacy-policy'
+    | '/research-disclaimer'
+    | '/affiliate-disclosure'
     | '/blog/$slug'
     | '/products/$slug'
     | '/vendors/$slug'
@@ -133,11 +347,32 @@ export interface FileRouteTypes {
     | '/products'
     | '/vendors'
     | '/api/public/go/$priceId'
+    | '/api/public/prices/$priceId/history'
+    | '/api/public/products/$slug/history'
+    | '/api/public/coa/$coaId'
+    | '/api/public/alerts'
+    | '/api/public/alerts/confirm'
+    | '/api/public/alerts/unsubscribe'
+    | '/api/cron/crawl'
+    | '/api/health'
+    | '/api/admin/crawl'
+    | '/api/admin/coa-discovery'
+    | '/sitemap.xml'
+    | '/robots.txt'
+    | '/guides'
+    | '/guides/best/$slug'
+    | '/guides/cheapest/$slug'
+    | '/guides/review/$slug'
+    | '/guides/compare/$left/$right'
   id:
     | '__root__'
     | '/'
     | '/admin'
     | '/login'
+    | '/terms'
+    | '/privacy-policy'
+    | '/research-disclaimer'
+    | '/affiliate-disclosure'
     | '/blog/$slug'
     | '/products/$slug'
     | '/vendors/$slug'
@@ -145,12 +380,33 @@ export interface FileRouteTypes {
     | '/products/'
     | '/vendors/'
     | '/api/public/go/$priceId'
+    | '/api/public/prices/$priceId/history'
+    | '/api/public/products/$slug/history'
+    | '/api/public/coa/$coaId'
+    | '/api/public/alerts'
+    | '/api/public/alerts/confirm'
+    | '/api/public/alerts/unsubscribe'
+    | '/api/cron/crawl'
+    | '/api/health'
+    | '/api/admin/crawl'
+    | '/api/admin/coa-discovery'
+    | '/sitemap.xml'
+    | '/robots.txt'
+    | '/guides/'
+    | '/guides/best/$slug'
+    | '/guides/cheapest/$slug'
+    | '/guides/review/$slug'
+    | '/guides/compare/$left/$right'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   LoginRoute: typeof LoginRoute
+  TermsRoute: typeof TermsRoute
+  PrivacyPolicyRoute: typeof PrivacyPolicyRoute
+  ResearchDisclaimerRoute: typeof ResearchDisclaimerRoute
+  AffiliateDisclosureRoute: typeof AffiliateDisclosureRoute
   BlogSlugRoute: typeof BlogSlugRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
   VendorsSlugRoute: typeof VendorsSlugRoute
@@ -158,6 +414,23 @@ export interface RootRouteChildren {
   ProductsIndexRoute: typeof ProductsIndexRoute
   VendorsIndexRoute: typeof VendorsIndexRoute
   ApiPublicGoPriceIdRoute: typeof ApiPublicGoPriceIdRoute
+  ApiPublicPricesPriceIdHistoryRoute: typeof ApiPublicPricesPriceIdHistoryRoute
+  ApiPublicProductsSlugHistoryRoute: typeof ApiPublicProductsSlugHistoryRoute
+  ApiPublicCoaCoaIdRoute: typeof ApiPublicCoaCoaIdRoute
+  ApiPublicAlertsRoute: typeof ApiPublicAlertsRoute
+  ApiPublicAlertsConfirmRoute: typeof ApiPublicAlertsConfirmRoute
+  ApiPublicAlertsUnsubscribeRoute: typeof ApiPublicAlertsUnsubscribeRoute
+  ApiCronCrawlRoute: typeof ApiCronCrawlRoute
+  ApiHealthRoute: typeof ApiHealthRoute
+  ApiAdminCrawlRoute: typeof ApiAdminCrawlRoute
+  ApiAdminCoaDiscoveryRoute: typeof ApiAdminCoaDiscoveryRoute
+  SitemapXmlRoute: typeof SitemapXmlRoute
+  RobotsTxtRoute: typeof RobotsTxtRoute
+  GuidesIndexRoute: typeof GuidesIndexRoute
+  GuidesBestSlugRoute: typeof GuidesBestSlugRoute
+  GuidesCheapestSlugRoute: typeof GuidesCheapestSlugRoute
+  GuidesReviewSlugRoute: typeof GuidesReviewSlugRoute
+  GuidesCompareLeftRightRoute: typeof GuidesCompareLeftRightRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -181,6 +454,34 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/research-disclaimer': {
+      id: '/research-disclaimer'
+      path: '/research-disclaimer'
+      fullPath: '/research-disclaimer'
+      preLoaderRoute: typeof ResearchDisclaimerRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/affiliate-disclosure': {
+      id: '/affiliate-disclosure'
+      path: '/affiliate-disclosure'
+      fullPath: '/affiliate-disclosure'
+      preLoaderRoute: typeof AffiliateDisclosureRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/blog/': {
@@ -232,6 +533,125 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicGoPriceIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/prices/$priceId/history': {
+      id: '/api/public/prices/$priceId/history'
+      path: '/api/public/prices/$priceId/history'
+      fullPath: '/api/public/prices/$priceId/history'
+      preLoaderRoute: typeof ApiPublicPricesPriceIdHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/products/$slug/history': {
+      id: '/api/public/products/$slug/history'
+      path: '/api/public/products/$slug/history'
+      fullPath: '/api/public/products/$slug/history'
+      preLoaderRoute: typeof ApiPublicProductsSlugHistoryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/coa/$coaId': {
+      id: '/api/public/coa/$coaId'
+      path: '/api/public/coa/$coaId'
+      fullPath: '/api/public/coa/$coaId'
+      preLoaderRoute: typeof ApiPublicCoaCoaIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/alerts': {
+      id: '/api/public/alerts'
+      path: '/api/public/alerts'
+      fullPath: '/api/public/alerts'
+      preLoaderRoute: typeof ApiPublicAlertsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/alerts/confirm': {
+      id: '/api/public/alerts/confirm'
+      path: '/api/public/alerts/confirm'
+      fullPath: '/api/public/alerts/confirm'
+      preLoaderRoute: typeof ApiPublicAlertsConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/alerts/unsubscribe': {
+      id: '/api/public/alerts/unsubscribe'
+      path: '/api/public/alerts/unsubscribe'
+      fullPath: '/api/public/alerts/unsubscribe'
+      preLoaderRoute: typeof ApiPublicAlertsUnsubscribeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/cron/crawl': {
+      id: '/api/cron/crawl'
+      path: '/api/cron/crawl'
+      fullPath: '/api/cron/crawl'
+      preLoaderRoute: typeof ApiCronCrawlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/crawl': {
+      id: '/api/admin/crawl'
+      path: '/api/admin/crawl'
+      fullPath: '/api/admin/crawl'
+      preLoaderRoute: typeof ApiAdminCrawlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/admin/coa-discovery': {
+      id: '/api/admin/coa-discovery'
+      path: '/api/admin/coa-discovery'
+      fullPath: '/api/admin/coa-discovery'
+      preLoaderRoute: typeof ApiAdminCoaDiscoveryRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/sitemap.xml': {
+      id: '/sitemap.xml'
+      path: '/sitemap.xml'
+      fullPath: '/sitemap.xml'
+      preLoaderRoute: typeof SitemapXmlRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/robots.txt': {
+      id: '/robots.txt'
+      path: '/robots.txt'
+      fullPath: '/robots.txt'
+      preLoaderRoute: typeof RobotsTxtRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/': {
+      id: '/guides/'
+      path: '/guides'
+      fullPath: '/guides/'
+      preLoaderRoute: typeof GuidesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/best/$slug': {
+      id: '/guides/best/$slug'
+      path: '/guides/best/$slug'
+      fullPath: '/guides/best/$slug'
+      preLoaderRoute: typeof GuidesBestSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/cheapest/$slug': {
+      id: '/guides/cheapest/$slug'
+      path: '/guides/cheapest/$slug'
+      fullPath: '/guides/cheapest/$slug'
+      preLoaderRoute: typeof GuidesCheapestSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/review/$slug': {
+      id: '/guides/review/$slug'
+      path: '/guides/review/$slug'
+      fullPath: '/guides/review/$slug'
+      preLoaderRoute: typeof GuidesReviewSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/guides/compare/$left/$right': {
+      id: '/guides/compare/$left/$right'
+      path: '/guides/compare/$left/$right'
+      fullPath: '/guides/compare/$left/$right'
+      preLoaderRoute: typeof GuidesCompareLeftRightRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -239,6 +659,10 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   LoginRoute: LoginRoute,
+  TermsRoute: TermsRoute,
+  PrivacyPolicyRoute: PrivacyPolicyRoute,
+  ResearchDisclaimerRoute: ResearchDisclaimerRoute,
+  AffiliateDisclosureRoute: AffiliateDisclosureRoute,
   BlogSlugRoute: BlogSlugRoute,
   ProductsSlugRoute: ProductsSlugRoute,
   VendorsSlugRoute: VendorsSlugRoute,
@@ -246,6 +670,23 @@ const rootRouteChildren: RootRouteChildren = {
   ProductsIndexRoute: ProductsIndexRoute,
   VendorsIndexRoute: VendorsIndexRoute,
   ApiPublicGoPriceIdRoute: ApiPublicGoPriceIdRoute,
+  ApiPublicPricesPriceIdHistoryRoute: ApiPublicPricesPriceIdHistoryRoute,
+  ApiPublicProductsSlugHistoryRoute: ApiPublicProductsSlugHistoryRoute,
+  ApiPublicCoaCoaIdRoute: ApiPublicCoaCoaIdRoute,
+  ApiPublicAlertsRoute: ApiPublicAlertsRoute,
+  ApiPublicAlertsConfirmRoute: ApiPublicAlertsConfirmRoute,
+  ApiPublicAlertsUnsubscribeRoute: ApiPublicAlertsUnsubscribeRoute,
+  ApiCronCrawlRoute: ApiCronCrawlRoute,
+  ApiHealthRoute: ApiHealthRoute,
+  ApiAdminCrawlRoute: ApiAdminCrawlRoute,
+  ApiAdminCoaDiscoveryRoute: ApiAdminCoaDiscoveryRoute,
+  SitemapXmlRoute: SitemapXmlRoute,
+  RobotsTxtRoute: RobotsTxtRoute,
+  GuidesIndexRoute: GuidesIndexRoute,
+  GuidesBestSlugRoute: GuidesBestSlugRoute,
+  GuidesCheapestSlugRoute: GuidesCheapestSlugRoute,
+  GuidesReviewSlugRoute: GuidesReviewSlugRoute,
+  GuidesCompareLeftRightRoute: GuidesCompareLeftRightRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,6 +1,9 @@
 import { queryOptions } from "@tanstack/react-query";
 import { notFound } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { listVerifiedCoas } from "@/lib/coa-read";
+import { historyForPrices } from "@/lib/price-history-read";
+import type { HistoryPoint } from "@/lib/price-history";
 
 export const productsQuery = () =>
   queryOptions({
@@ -82,6 +85,33 @@ export const postQuery = (slug: string) =>
       return data;
     },
   });
+
+export type ProductPriceHistory = {
+  priceId: string;
+  history: HistoryPoint[];
+};
+
+export const productPriceHistoryQuery = (priceIds: string[]) => {
+  const ids = [...new Set(priceIds)].sort();
+  return queryOptions({
+    queryKey: ["product-price-history", ids],
+    staleTime: 60_000,
+    queryFn: async (): Promise<ProductPriceHistory[]> => {
+      const grouped = await historyForPrices(ids, 1000);
+      return ids.map((priceId) => ({ priceId, history: grouped.get(priceId) ?? [] }));
+    },
+  });
+};
+
+export function coaListQuery(scope: { productId: string } | { vendorId: string }) {
+  const productId = "productId" in scope ? scope.productId : "";
+  const vendorId = "vendorId" in scope ? scope.vendorId : "";
+  return queryOptions({
+    queryKey: ["coas", productId, vendorId],
+    staleTime: 60_000,
+    queryFn: () => listVerifiedCoas(productId ? { productId } : { vendorId }),
+  });
+}
 
 export const money = (n: number | string) => `$${Number(n).toFixed(2)}`;
 export const goUrl = (priceId: string) => `/api/public/go/${priceId}`;
