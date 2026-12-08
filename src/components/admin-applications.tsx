@@ -115,7 +115,7 @@ export function AdminApplications() {
       {notice && <p className="text-sm text-muted-foreground">{notice}</p>}
       <form onSubmit={(event) => void saveSponsorship(event)} className="space-y-3 rounded-2xl border bg-card p-4">
         <h2 className="font-semibold">Payment link and shop page</h2>
-        <p className="text-sm text-muted-foreground">Paste the Wompi link, set the paid-through date, then turn on Featured on the Vendors tab. The shop page shows visits and the code. It does not show the payment link.</p>
+        <p className="text-sm text-muted-foreground">Paste the payment link, set the paid-through date, then turn on Featured on the Vendors tab. The shop page shows visits, the code, and orders for that code. It does not show the payment link. Import orders on the Orders tab.</p>
         <select aria-label="Shop" value={vendorId} onChange={(event) => setVendorId(event.target.value)} className={field}>
           <option value="">Choose a shop</option>
           {vendors.map((vendor) => <option key={vendor.id} value={vendor.id}>{vendor.name}</option>)}

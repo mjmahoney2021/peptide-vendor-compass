@@ -5,6 +5,7 @@ import { AdminAlerts } from "@/components/admin-alerts";
 import { AdminCoas } from "@/components/admin-coas";
 import { AdminCrawler } from "@/components/admin-crawler";
 import { AdminApplications } from "@/components/admin-applications";
+import { AdminOrders } from "@/components/admin-orders";
 import { AdminVendors } from "@/components/admin-vendors";
 import { supabase } from "@/integrations/supabase/client";
 import { money } from "@/lib/catalog";
@@ -14,7 +15,7 @@ export const Route = createFileRoute("/admin")({
   component: Admin,
 });
 
-type Tab = "prices" | "products" | "vendors" | "claims" | "posts" | "clicks" | "coas" | "crawler" | "alerts";
+type Tab = "prices" | "products" | "vendors" | "claims" | "orders" | "posts" | "clicks" | "coas" | "crawler" | "alerts";
 const field = "w-full rounded-lg border bg-background px-3 py-2 text-sm";
 
 function Admin() {
@@ -39,7 +40,7 @@ function Admin() {
         <button onClick={() => void supabase.auth.signOut().then(() => navigate({ to: "/" }))} className="text-sm text-muted-foreground hover:text-foreground">Sign out</button>
       </div>
       <div className="mt-6 flex gap-2 overflow-x-auto">
-        {(["prices", "products", "vendors", "claims", "posts", "clicks", "coas", "crawler", "alerts"] as Tab[]).map((t) => (
+        {(["prices", "products", "vendors", "claims", "orders", "posts", "clicks", "coas", "crawler", "alerts"] as Tab[]).map((t) => (
           <button key={t} onClick={() => setTab(t)} className={`shrink-0 rounded-lg px-4 py-2 text-sm font-medium capitalize ${tab === t ? "bg-primary text-primary-foreground" : "bg-secondary"}`}>{t === "coas" ? "COAs" : t}</button>
         ))}
       </div>
@@ -48,6 +49,7 @@ function Admin() {
         {tab === "products" && <Simple table="products" fields={["slug", "name", "category", "description"]} />}
         {tab === "vendors" && <AdminVendors />}
         {tab === "claims" && <AdminApplications />}
+        {tab === "orders" && <AdminOrders />}
         {tab === "posts" && <Simple table="blog_posts" fields={["slug", "title", "excerpt", "body"]} />}
         {tab === "clicks" && <Clicks />}
         {tab === "coas" && <AdminCoas />}

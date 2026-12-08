@@ -1,4 +1,5 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { ordersForVendor, type StoredVendorOrder } from "@/lib/vendor-orders.server";
 
 export type VendorBoard = {
   shop: string;
@@ -6,6 +7,7 @@ export type VendorBoard = {
   sponsoredUntil: string | null;
   clicks: number;
   clicks7: number;
+  orders: StoredVendorOrder[];
 };
 
 type Row = Record<string, unknown>;
@@ -36,6 +38,7 @@ export async function vendorBoard(token: string): Promise<VendorBoard | null> {
     sponsoredUntil: text(sponsorship.data.sponsored_until) || null,
     clicks: times.length,
     clicks7: times.filter((time) => time >= weekAgo).length,
+    orders: await ordersForVendor(vendorId),
   };
 }
 

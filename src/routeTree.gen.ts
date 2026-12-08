@@ -28,6 +28,7 @@ import { Route as VendorsSlugRouteImport } from './routes/vendors.$slug'
 import { Route as ApiPublicGoPriceIdRouteImport } from './routes/api/public/go.$priceId'
 import { Route as ApiPublicVendorApplicationsRouteImport } from './routes/api/public/vendor-applications'
 import { Route as ApiPublicVendorBoardTokenRouteImport } from './routes/api/public/vendor-board.$token'
+import { Route as ApiPublicVendorOrdersTokenRouteImport } from './routes/api/public/vendor-orders.$token'
 import { Route as ApiPublicPricesPriceIdHistoryRouteImport } from './routes/api/public/prices.$priceId.history'
 import { Route as ApiPublicProductsSlugHistoryRouteImport } from './routes/api/public/products.$slug.history'
 import { Route as ApiPublicCoaCoaIdRouteImport } from './routes/api/public/coa.$coaId'
@@ -134,6 +135,11 @@ const ApiPublicVendorApplicationsRoute = ApiPublicVendorApplicationsRouteImport.
 const ApiPublicVendorBoardTokenRoute = ApiPublicVendorBoardTokenRouteImport.update({
   id: '/api/public/vendor-board/$token',
   path: '/api/public/vendor-board/$token',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVendorOrdersTokenRoute = ApiPublicVendorOrdersTokenRouteImport.update({
+  id: '/api/public/vendor-orders/$token',
+  path: '/api/public/vendor-orders/$token',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicGoPriceIdRoute = ApiPublicGoPriceIdRouteImport.update({
@@ -250,6 +256,7 @@ export interface FileRoutesByFullPath {
   '/api/public/coa/$coaId': typeof ApiPublicCoaCoaIdRoute
   '/api/public/vendor-applications': typeof ApiPublicVendorApplicationsRoute
   '/api/public/vendor-board/$token': typeof ApiPublicVendorBoardTokenRoute
+  '/api/public/vendor-orders/$token': typeof ApiPublicVendorOrdersTokenRoute
   '/api/public/alerts': typeof ApiPublicAlertsRoute
   '/api/public/alerts/confirm': typeof ApiPublicAlertsConfirmRoute
   '/api/public/alerts/unsubscribe': typeof ApiPublicAlertsUnsubscribeRoute
@@ -288,6 +295,7 @@ export interface FileRoutesByTo {
   '/api/public/coa/$coaId': typeof ApiPublicCoaCoaIdRoute
   '/api/public/vendor-applications': typeof ApiPublicVendorApplicationsRoute
   '/api/public/vendor-board/$token': typeof ApiPublicVendorBoardTokenRoute
+  '/api/public/vendor-orders/$token': typeof ApiPublicVendorOrdersTokenRoute
   '/api/public/alerts': typeof ApiPublicAlertsRoute
   '/api/public/alerts/confirm': typeof ApiPublicAlertsConfirmRoute
   '/api/public/alerts/unsubscribe': typeof ApiPublicAlertsUnsubscribeRoute
@@ -327,6 +335,7 @@ export interface FileRoutesById {
   '/api/public/coa/$coaId': typeof ApiPublicCoaCoaIdRoute
   '/api/public/vendor-applications': typeof ApiPublicVendorApplicationsRoute
   '/api/public/vendor-board/$token': typeof ApiPublicVendorBoardTokenRoute
+  '/api/public/vendor-orders/$token': typeof ApiPublicVendorOrdersTokenRoute
   '/api/public/alerts': typeof ApiPublicAlertsRoute
   '/api/public/alerts/confirm': typeof ApiPublicAlertsConfirmRoute
   '/api/public/alerts/unsubscribe': typeof ApiPublicAlertsUnsubscribeRoute
@@ -367,6 +376,7 @@ export interface FileRouteTypes {
     | '/api/public/coa/$coaId'
     | '/api/public/vendor-applications'
     | '/api/public/vendor-board/$token'
+    | '/api/public/vendor-orders/$token'
     | '/api/public/alerts'
     | '/api/public/alerts/confirm'
     | '/api/public/alerts/unsubscribe'
@@ -405,6 +415,7 @@ export interface FileRouteTypes {
     | '/api/public/coa/$coaId'
     | '/api/public/vendor-applications'
     | '/api/public/vendor-board/$token'
+    | '/api/public/vendor-orders/$token'
     | '/api/public/alerts'
     | '/api/public/alerts/confirm'
     | '/api/public/alerts/unsubscribe'
@@ -443,6 +454,7 @@ export interface FileRouteTypes {
     | '/api/public/coa/$coaId'
     | '/api/public/vendor-applications'
     | '/api/public/vendor-board/$token'
+    | '/api/public/vendor-orders/$token'
     | '/api/public/alerts'
     | '/api/public/alerts/confirm'
     | '/api/public/alerts/unsubscribe'
@@ -482,6 +494,7 @@ export interface RootRouteChildren {
   ApiPublicCoaCoaIdRoute: typeof ApiPublicCoaCoaIdRoute
   ApiPublicVendorApplicationsRoute: typeof ApiPublicVendorApplicationsRoute
   ApiPublicVendorBoardTokenRoute: typeof ApiPublicVendorBoardTokenRoute
+  ApiPublicVendorOrdersTokenRoute: typeof ApiPublicVendorOrdersTokenRoute
   ApiPublicAlertsRoute: typeof ApiPublicAlertsRoute
   ApiPublicAlertsConfirmRoute: typeof ApiPublicAlertsConfirmRoute
   ApiPublicAlertsUnsubscribeRoute: typeof ApiPublicAlertsUnsubscribeRoute
@@ -624,6 +637,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/vendor-board/$token'
       fullPath: '/api/public/vendor-board/$token'
       preLoaderRoute: typeof ApiPublicVendorBoardTokenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/vendor-orders/$token': {
+      id: '/api/public/vendor-orders/$token'
+      path: '/api/public/vendor-orders/$token'
+      fullPath: '/api/public/vendor-orders/$token'
+      preLoaderRoute: typeof ApiPublicVendorOrdersTokenRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/go/$priceId': {
@@ -778,6 +798,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCoaCoaIdRoute: ApiPublicCoaCoaIdRoute,
   ApiPublicVendorApplicationsRoute: ApiPublicVendorApplicationsRoute,
   ApiPublicVendorBoardTokenRoute: ApiPublicVendorBoardTokenRoute,
+  ApiPublicVendorOrdersTokenRoute: ApiPublicVendorOrdersTokenRoute,
   ApiPublicAlertsRoute: ApiPublicAlertsRoute,
   ApiPublicAlertsConfirmRoute: ApiPublicAlertsConfirmRoute,
   ApiPublicAlertsUnsubscribeRoute: ApiPublicAlertsUnsubscribeRoute,
