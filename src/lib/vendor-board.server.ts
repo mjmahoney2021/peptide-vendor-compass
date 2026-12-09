@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { supabaseAdmin } from "@/lib/admin-db.server";
 import { ordersForVendor, type StoredVendorOrder } from "@/lib/vendor-orders.server";
 
 export type VendorBoard = {

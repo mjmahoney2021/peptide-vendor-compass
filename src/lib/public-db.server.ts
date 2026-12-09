@@ -1,7 +1,7 @@
 const OLD_HOSTS = ["lovable.cloud", "uyzbldpwfzikftyrajjc"];
 
-function catalogUrl(): string {
-  const candidates = [import.meta.env.VITE_SUPABASE_URL, process.env.VITE_SUPABASE_URL];
+export function catalogOrigin(): string {
+  const candidates = [import.meta.env.VITE_SUPABASE_URL, process.env["VITE_SUPABASE_URL"]];
   for (const candidate of candidates) {
     if (typeof candidate !== "string" || !candidate.startsWith("https://")) continue;
     if (OLD_HOSTS.some((host) => candidate.includes(host))) continue;
@@ -10,8 +10,8 @@ function catalogUrl(): string {
   throw new Error("Catalog URL is not configured");
 }
 
-function catalogKey(): string {
-  const candidates = [import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, process.env.VITE_SUPABASE_PUBLISHABLE_KEY];
+export function catalogPublishableKey(): string {
+  const candidates = [import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY, process.env["VITE_SUPABASE_PUBLISHABLE_KEY"]];
   for (const candidate of candidates) {
     if (typeof candidate === "string" && candidate.startsWith("sb_publishable_")) return candidate;
   }
@@ -32,10 +32,10 @@ export async function recordPublicClick(input: {
   requestPath: string | null;
   userAgentHash: string | null;
 }): Promise<{ row: PublicClick | null; failed: boolean }> {
-  const response = await fetch(`${catalogUrl()}/rest/v1/rpc/record_public_click`, {
+  const response = await fetch(`${catalogOrigin()}/rest/v1/rpc/record_public_click`, {
     method: "POST",
     headers: {
-      apikey: catalogKey(),
+      apikey: catalogPublishableKey(),
       Accept: "application/json",
       "Content-Type": "application/json",
     },

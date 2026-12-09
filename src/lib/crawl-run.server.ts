@@ -1,4 +1,5 @@
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { supabaseAdmin } from "@/lib/admin-db.server";
+import { catalogOrigin, catalogPublishableKey } from "@/lib/public-db.server";
 import { planObservations, type TrackedOffer } from "@/lib/crawl-match.ts";
 import { fetchFirecrawlPage, pollPlaywrightRun, startPlaywrightRun } from "@/lib/crawl-fetch.ts";
 import { parseCatalogText } from "@/lib/crawl-parse.ts";
@@ -73,14 +74,32 @@ export type TickResult = {
 
 const db = supabaseAdmin as unknown as LooseDb;
 
+function publishableFetch(supabaseKey: string): typeof fetch {
+  return (input, init) => {
+    const headers = new Headers(typeof Request !== "undefined" && input instanceof Request ? input.headers : undefined);
+    if (init?.headers) new Headers(init.headers).forEach((value, name) => headers.set(name, value));
+    if (supabaseKey.startsWith("sb_publishable_") && headers.get("Authorization") === `Bearer ${supabaseKey}`) {
+      headers.delete("Authorization");
+    }
+    headers.set("apikey", supabaseKey);
+    return fetch(input, { ...init, headers });
+  };
+}
+
 export async function requireAdmin(request: Request): Promise<{ userId: string } | Response> {
   const token = /^Bearer ([^\s]+)$/.exec(request.headers.get("authorization") ?? "")?.[1];
   if (!token) return new Response("Unauthorized", { status: 401 });
-  const url = process.env["SUPABASE_URL"];
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
-  if (!url || !key) return new Response("Server configuration error", { status: 500 });
+  let url: string;
+  let key: string;
+  try {
+    url = catalogOrigin();
+    key = catalogPublishableKey();
+  } catch {
+    return new Response("Server configuration error", { status: 500 });
+  }
   const { createClient } = await import("@supabase/supabase-js");
   const client = createClient(url, key, {
+    global: { fetch: publishableFetch(key) },
     auth: { persistSession: false, autoRefreshToken: false },
   });
   const user = await client.auth.getUser(token);

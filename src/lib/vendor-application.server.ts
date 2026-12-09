@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { supabaseAdmin } from "@/lib/admin-db.server";
 import type { VendorApplicationInput } from "@/lib/vendor-application";
 
 type InsertResult = { error: { code?: string; message: string } | null };

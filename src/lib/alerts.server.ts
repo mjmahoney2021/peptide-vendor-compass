@@ -1,4 +1,4 @@
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { supabaseAdmin } from "@/lib/admin-db.server";
 import { sendAlertEmail, type MailResult } from "@/lib/alert-mail.server";
 import { SIGNUP_LIMIT, SIGNUP_WINDOW_MS } from "@/lib/affiliate-link";
 import {

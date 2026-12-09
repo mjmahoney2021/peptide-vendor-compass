@@ -1,6 +1,6 @@
 import { inflate as inflateZlib, inflateRaw } from "node:zlib";
 import { promisify } from "node:util";
-import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import { supabaseAdmin } from "@/lib/admin-db.server";
 import { discoverCoaTargets, isPublicHttpsUrl, productCertificateLink, sameVendorHost, vendorHostOf } from "@/lib/coa-discover.ts";
 import { extractCoaFromPdf, type CatalogProduct } from "@/lib/coa-extract.ts";
 import { fetchFirecrawlPage } from "@/lib/crawl-fetch.ts";
