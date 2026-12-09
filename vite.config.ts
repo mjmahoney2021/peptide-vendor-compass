@@ -7,6 +7,7 @@
 // the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+import { resolve } from "node:path";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
 export default defineConfig({
@@ -14,5 +15,29 @@ export default defineConfig({
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },
+  },
+  nitro: {
+    experimental: { tasks: true },
+    tasks: {
+      "crawl:daily": {
+        handler: resolve("tasks/crawl/daily.ts"),
+        description: "Scan shop prices, file certificates, and send held alerts.",
+      },
+    },
+    scheduledTasks: { "15 * * * *": ["crawl:daily"] },
+    cloudflare: {
+      wrangler: {
+        name: "comparapeptidos",
+        workers_dev: false,
+        routes: [
+          { pattern: "comparapeptidos.com", custom_domain: true },
+          { pattern: "www.comparapeptidos.com", custom_domain: true },
+        ],
+        vars: {
+          ALERT_SITE_URL: "https://comparapeptidos.com",
+          SITE_URL: "https://comparapeptidos.com",
+        },
+      },
+    },
   },
 });
