@@ -13,11 +13,15 @@ export default defineTask({
   async run() {
     const scan = await runScheduledCrawl({ force: false });
     let certificates: { stored: number; pdfs: number } | { message: string };
-    try {
-      const discovered = await discoverVendorCoas({ limit: 2 });
-      certificates = { stored: discovered.stored, pdfs: discovered.pdfs };
-    } catch {
-      certificates = { message: "COA search did not finish." };
+    if (scan.processed > 0 || scan.polled > 0) {
+      certificates = { stored: 0, pdfs: 0 };
+    } else {
+      try {
+        const discovered = await discoverVendorCoas({ limit: 2 });
+        certificates = { stored: discovered.stored, pdfs: discovered.pdfs };
+      } catch {
+        certificates = { message: "COA search did not finish." };
+      }
     }
     let alerts: { sent: number; held: number; failed: number } | { message: string };
     try {

@@ -30,7 +30,7 @@ export const MAX_AUTO_ATTEMPTS = 2;
 export const MAX_ATTEMPTS = 3;
 export const STALE_AFTER_MS = 36 * 60 * 60 * 1000;
 export const SUCCESS_RATIO = 0.9;
-export const MAX_RUNS_PER_TICK = 4;
+export const MAX_RUNS_PER_TICK = 1;
 export const MAX_PAGES_PER_RUN = 2;
 
 const HOLD_CLASS: Record<string, CrawlErrorClass> = {

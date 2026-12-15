@@ -24,7 +24,7 @@ export default defineConfig({
         description: "Scan shop prices, file certificates, and send held alerts.",
       },
     },
-    scheduledTasks: { "15 * * * *": ["crawl:daily"] },
+    scheduledTasks: { "*/5 * * * *": ["crawl:daily"] },
     cloudflare: {
       wrangler: {
         name: "comparapeptidos",
