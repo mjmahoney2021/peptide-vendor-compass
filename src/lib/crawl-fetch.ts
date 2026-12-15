@@ -4,7 +4,7 @@ export type PageResult =
   | { ok: true; url: string; status: number; text: string }
   | { ok: false; url: string; errorClass: FetchFailure | "config_missing"; detail: string; status: number | null; text: string };
 
-const FIRECRAWL_URL = "https://api.firecrawl.dev/v1/scrape";
+const FIRECRAWL_URL = "https://api.firecrawl.dev/v2/scrape";
 const PAGE_FUNCTION = `async function pageFunction(context) {
   const { page, request } = context;
   let text = "";
@@ -33,6 +33,7 @@ export async function fetchFirecrawlPage(url: string, apiKey: string | undefined
         timeout: timeoutMs,
         onlyMainContent: true,
         location: { country: "CO", languages: ["es"] },
+        proxy: "basic",
       }),
     });
     const body = await response.json().catch(() => null) as { data?: { markdown?: unknown; metadata?: { statusCode?: unknown } }; error?: unknown } | null;

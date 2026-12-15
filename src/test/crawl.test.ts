@@ -138,9 +138,11 @@ describe("extractor clients", () => {
     if (!missing.ok) expect(missing.errorClass).toBe("config_missing");
     expect(called).toBe(false);
 
-    const ok = await fetchFirecrawlPage("https://example.com/northpeak", "fc-test", async (_url, init) => {
+    const ok = await fetchFirecrawlPage("https://example.com/northpeak", "fc-test", async (url, init) => {
+      expect(String(url)).toBe("https://api.firecrawl.dev/v2/scrape");
       const body = JSON.parse(String(init?.body));
       expect(body.location).toEqual({ country: "CO", languages: ["es"] });
+      expect(body.proxy).toBe("basic");
       return new Response(JSON.stringify({ data: { markdown: page, metadata: { statusCode: 200 } } }), { status: 200 });
     });
     expect(ok.ok).toBe(true);

@@ -29,6 +29,7 @@ export default defineConfig({
       wrangler: {
         name: "comparapeptidos",
         workers_dev: false,
+        compatibility_date: "2026-12-15",
         routes: [
           { pattern: "comparapeptidos.com", custom_domain: true },
           { pattern: "www.comparapeptidos.com", custom_domain: true },
